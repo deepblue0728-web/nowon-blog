@@ -385,13 +385,15 @@ def build_sitemap(posts):
 
 
 def build_404():
+    # 404 는 어떤 경로에서도 응답하므로 상대 경로 대신 사이트 절대 경로를 쓴다
+    p404 = "/nowon-blog/"
     return f"""<!doctype html>
 <html lang="ko">
 <head>
-{head(f"찾을 수 없는 페이지 — {SITE_NAME}", "요청한 페이지를 찾을 수 없습니다.", SITE_URL + "404.html")}
+{head(f"찾을 수 없는 페이지 — {SITE_NAME}", "요청한 페이지를 찾을 수 없습니다.", SITE_URL + "404.html", prefix=p404)}
 </head>
 <body>
-{header()}
+{header(p404)}
 <main id="main" class="notfound">
   <div class="inner">
     <p class="eyebrow">404</p>
@@ -400,7 +402,7 @@ def build_404():
     <p><a class="btn btn-solid" href="/nowon-blog/">홈으로</a></p>
   </div>
 </main>
-{footer()}
+{footer(p404)}
 </body>
 </html>
 """
