@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>노원 (NoOne)</title>
+    <link>https://deepblue0728-web.github.io/nowon-blog/</link>
+    <description>일과 조직, 도구와 사고, 그리고 실패에 대하여 쓰는 노원 (NoOne)의 에세이 아카이브.</description>
+    <language>ko</language>
+    <lastBuildDate>Sat, 12 Dec 2026 09:00:00 +0900</lastBuildDate>
+    <atom:link href="https://deepblue0728-web.github.io/nowon-blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>아무도 가르쳐주지 않는 실패의 사용법</title>
+      <link>https://deepblue0728-web.github.io/nowon-blog/posts/03-anatomy-of-failure.html</link>
+      <guid isPermaLink="true">https://deepblue0728-web.github.io/nowon-blog/posts/03-anatomy-of-failure.html</guid>
+      <category>에세이 · 사유</category>
+      <dc:creator>노원 (NoOne)</dc:creator>
+      <pubDate>Sat, 12 Dec 2026 09:00:00 +0900</pubDate>
+      <description>결과를 읽는 일이 유난히 오래 걸리는 건 그전까지 기다려 왔기 때문이다.</description>
+    </item>
+    <item>
+      <title>AI를 잘 쓰는 사람과 AI에 생각을 빼앗긴 사람의 차이</title>
+      <link>https://deepblue0728-web.github.io/nowon-blog/posts/02-ai-thinking-gap.html</link>
+      <guid isPermaLink="true">https://deepblue0728-web.github.io/nowon-blog/posts/02-ai-thinking-gap.html</guid>
+      <category>창작과 시스템</category>
+      <dc:creator>노원 (NoOne)</dc:creator>
+      <pubDate>Wed, 09 Dec 2026 09:00:00 +0900</pubDate>
+      <description>그 답을 아직 모른다면 이 글이 해결한 것은 빈 화면이다. 처음의 난처함은 그대로 남아 있다.</description>
+    </item>
+    <item>
+      <title>당신이 유능할수록 조직은 무능해질 수 있다</title>
+      <link>https://deepblue0728-web.github.io/nowon-blog/posts/01-competent-leader-debt.html</link>
+      <guid isPermaLink="true">https://deepblue0728-web.github.io/nowon-blog/posts/01-competent-leader-debt.html</guid>
+      <category>에세이 · 사유</category>
+      <dc:creator>노원 (NoOne)</dc:creator>
+      <pubDate>Mon, 07 Dec 2026 09:00:00 +0900</pubDate>
+      <description>한 사람이 빠졌다고 일상적인 업무까지 멈춰 선다면, 그동안 그 조직은 대체 무엇을 배우고 있었던 것일까.</description>
+    </item>
+  </channel>
+</rss>

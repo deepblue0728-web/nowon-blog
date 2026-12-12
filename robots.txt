@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deepblue0728-web.github.io/nowon-blog/sitemap.xml
