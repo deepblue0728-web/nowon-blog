@@ -114,6 +114,21 @@ def dot_date(iso):
 
 
 # ── 공통 조각 ────────────────────────────────────────────────
+def asset_version(rel):
+    """파일 내용 해시 8자 — 고칠 때마다 브라우저 캐시가 자동으로 갱신된다."""
+    import hashlib
+    path = os.path.join(ROOT, rel)
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        return "0"
+    return hashlib.md5(data).hexdigest()[:8]
+
+
+CSS_V = None
+JS_V = None
+
+
 def head(title, desc, canonical, prefix="", og_type="website", og_image=None):
     og_image = og_image or (SITE_URL + "assets/img/og.jpg")
     return f"""<meta charset="utf-8">
@@ -136,7 +151,7 @@ def head(title, desc, canonical, prefix="", og_type="website", og_image=None):
 <link rel="alternate" type="application/rss+xml" title="{SITE_NAME} · RSS" href="{prefix}rss.xml">
 <link rel="preload" href="{prefix}assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{prefix}assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{prefix}assets/site.css">"""
+<link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_V}">"""
 
 
 def header(prefix=""):
@@ -258,7 +273,7 @@ def build_index(posts):
   </section>
 </main>
 {footer()}
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 """
@@ -334,7 +349,7 @@ def build_post(post, posts):
   </article>
 </main>
 {footer("../")}
-<script src="../assets/site.js" defer></script>
+<script src="../assets/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 """
@@ -409,6 +424,9 @@ def build_404():
 
 
 def main():
+    global CSS_V, JS_V
+    CSS_V = asset_version("assets/site.css")
+    JS_V = asset_version("assets/site.js")
     posts = load_posts()
     if not posts:
         raise SystemExit("content/ 에 글이 없습니다")
