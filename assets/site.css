@@ -46,6 +46,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
 }
 
 body {
@@ -795,10 +796,19 @@ a {
     gap: 16px;
   }
   .hero {
-    min-height: clamp(400px, 72vh, 560px);
+    min-height: clamp(400px, 60vh, 520px);
   }
   .hero-img {
-    object-position: 58% 60%;
+    object-position: 62% 64%;
+  }
+  .about {
+    padding: 42px 0 38px;
+  }
+  .archive {
+    padding: 40px 0 64px;
+  }
+  .archive-head {
+    margin-bottom: 20px;
   }
   .about-grid {
     grid-template-columns: 1fr;
