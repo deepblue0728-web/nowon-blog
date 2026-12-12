@@ -800,7 +800,8 @@ a {
     min-height: clamp(400px, 60vh, 520px);
   }
   .hero-img {
-    object-position: 62% 64%;
+    object-position: 66% 62%;
+    opacity: 0.62;
   }
   .about {
     padding: 42px 0 38px;
