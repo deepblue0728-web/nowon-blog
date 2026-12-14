@@ -5,8 +5,17 @@
     <link>https://deepblue0728-web.github.io/nowon-blog/</link>
     <description>일과 조직, 도구와 사고, 그리고 실패에 대하여 쓰는 노원 (NoOne)의 에세이 아카이브.</description>
     <language>ko</language>
-    <lastBuildDate>Sat, 12 Dec 2026 09:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 09:00:00 +0900</lastBuildDate>
     <atom:link href="https://deepblue0728-web.github.io/nowon-blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>조직에서 군계일학이 되는 방법</title>
+      <link>https://deepblue0728-web.github.io/nowon-blog/posts/04-stand-out-without-noise.html</link>
+      <guid isPermaLink="true">https://deepblue0728-web.github.io/nowon-blog/posts/04-stand-out-without-noise.html</guid>
+      <category>창작과 시스템</category>
+      <dc:creator>노원 (NoOne)</dc:creator>
+      <pubDate>Mon, 14 Dec 2026 09:00:00 +0900</pubDate>
+      <description>일이 굴러가기 시작하면 아무도 묻지 않는다.</description>
+    </item>
     <item>
       <title>아무도 가르쳐주지 않는 실패의 사용법</title>
       <link>https://deepblue0728-web.github.io/nowon-blog/posts/03-anatomy-of-failure.html</link>
