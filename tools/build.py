@@ -188,7 +188,7 @@ def blocks_to_html(body, prefix=""):
     blocks = [b for b in body.split("\n\n") if b.strip()]
     i = 0
     while i < len(blocks):
-        block = blocks[i]
+        block = blocks[i].strip("\n").rstrip()
         lines = block.split("\n")
         first = lines[0]
         if first.startswith("::: "):
@@ -244,7 +244,11 @@ def blocks_to_html(body, prefix=""):
             text = " ".join(l.strip() for l in lines)
             out.append(f"    <p>{inline(text)}</p>")
         i += 1
-    return "\n".join(out), headings
+    rendered = "\n".join(out)
+    stray = re.search(r"<p>(#{1,6}\s|:::)", rendered)
+    if stray:
+        raise SystemExit(f"본문 문법 오류 — 문단으로 나온 제목/상자 표시: {stray.group(0)!r}")
+    return rendered, headings
 
 
 def syllables(s):
