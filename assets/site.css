@@ -869,25 +869,19 @@ a {
 }
 
 /* ── 머리 검색 링크 ─────────────────────────────────── */
+.site-nav a.nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .site-nav a.nav-search::before {
   content: "";
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  margin-right: 6px;
+  display: block;
+  width: 9px;
+  height: 9px;
   border: 1.5px solid currentColor;
   border-radius: 50%;
-  vertical-align: -1px;
-}
-.site-nav a.nav-search::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  bottom: 1px;
-  width: 5px;
-  height: 1.5px;
-  background: currentColor;
-  transform: rotate(45deg);
+  flex: none;
 }
 
 /* ── 검색 폼 ────────────────────────────────────────── */
