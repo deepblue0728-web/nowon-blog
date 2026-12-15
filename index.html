@@ -8,6 +8,7 @@
 <meta name="author" content="노원 (NoOne)">
 <link rel="canonical" href="https://deepblue0728-web.github.io/nowon-blog/">
 <meta name="theme-color" content="#0D0F12">
+<!-- 소유확인 메타 슬롯: google-site-verification, naver-site-verification 값이 site.config.json 에 비어 있어 생략됨 -->
 <meta property="og:site_name" content="노원 (NoOne)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="노원 (NoOne) — 에세이 아카이브">
@@ -21,7 +22,9 @@
 <link rel="alternate" type="application/rss+xml" title="노원 (NoOne) · RSS" href="rss.xml">
 <link rel="preload" href="assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=25ae5190">
+<link rel="stylesheet" href="assets/site.css?v=0418af2f">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://deepblue0728-web.github.io/nowon-blog/#website", "url": "https://deepblue0728-web.github.io/nowon-blog/", "name": "노원 (NoOne)", "alternateName": "NoOne", "description": "일과 조직, 도구와 사고, 그리고 실패에 대하여 쓰는 노원 (NoOne)의 에세이 아카이브.", "inLanguage": "ko", "publisher": {"@id": "https://deepblue0728-web.github.io/nowon-blog/#person"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://deepblue0728-web.github.io/nowon-blog/search.html?q={search_term_string}"}, "query-input": "required name=search_term_string"}}, {"@type": "Person", "@id": "https://deepblue0728-web.github.io/nowon-blog/#person", "name": "노원", "alternateName": "NoOne", "url": "https://deepblue0728-web.github.io/nowon-blog/", "description": "일과 조직, 도구와 사고, 실패에 대하여 쓰는 필명 작가."}, {"@type": "Blog", "@id": "https://deepblue0728-web.github.io/nowon-blog/#blog", "url": "https://deepblue0728-web.github.io/nowon-blog/", "name": "노원 (NoOne)", "description": "일과 조직, 도구와 사고, 그리고 실패에 대하여 쓰는 노원 (NoOne)의 에세이 아카이브.", "inLanguage": "ko", "author": {"@id": "https://deepblue0728-web.github.io/nowon-blog/#person"}, "publisher": {"@id": "https://deepblue0728-web.github.io/nowon-blog/#person"}, "blogPost": [{"@type": "BlogPosting", "headline": "회의록에 안 적히는 일을 맡는 사람이 결국 인정받는다", "url": "https://deepblue0728-web.github.io/nowon-blog/posts/04-stand-out-without-noise.html", "datePublished": "2026-12-14"}, {"@type": "BlogPosting", "headline": "결과 통보 메일을 세 번 읽는 사람 — 실패를 '다음 할 일'로 바꾸는 법", "url": "https://deepblue0728-web.github.io/nowon-blog/posts/03-anatomy-of-failure.html", "datePublished": "2026-12-12"}, {"@type": "BlogPosting", "headline": "AI 글쓰기 티 안 나는 법 — 초안 받기 전에 한 줄 쓰는 이유", "url": "https://deepblue0728-web.github.io/nowon-blog/posts/02-ai-thinking-gap.html", "datePublished": "2026-12-09"}, {"@type": "BlogPosting", "headline": "일 잘하는 사람이 조직을 망치는 이유 — '판단의 부채'", "url": "https://deepblue0728-web.github.io/nowon-blog/posts/01-competent-leader-debt.html", "datePublished": "2026-12-07"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -33,13 +36,14 @@
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="index.html#archive">글</a>
       <a href="index.html#about">소개</a>
+      <a class="nav-search" href="search.html" aria-label="글 검색">검색</a>
       <a href="rss.xml">RSS</a>
     </nav>
   </div>
 </header>
 <main id="main">
   <section class="hero">
-    <img class="hero-img" src="assets/img/hero.jpg" alt="" width="1536" height="640">
+    <picture><source type="image/webp" srcset="assets/img/hero-720.webp 720w, assets/img/hero.webp 1536w" sizes="100vw"><img src="assets/img/hero.jpg" alt="" width="1536" height="640" loading="eager" fetchpriority="high" class="hero-img"></picture>
     <div class="hero-inner">
       <p class="eyebrow">Essay Archive · 2026</p>
       <h1 class="hero-title">노원 <span>(NoOne)</span></h1>
@@ -70,69 +74,76 @@
     <div class="inner">
       <div class="archive-head">
         <h2 class="h-section">글</h2>
-        <div class="filters" role="group" aria-label="카테고리 필터">
-          <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">전체 <span>4</span></button><button class="chip" type="button" data-filter="essay" aria-pressed="false">에세이 · 사유 <span>2</span></button><button class="chip" type="button" data-filter="system" aria-pressed="false">창작과 시스템 <span>2</span></button>
-        </div>
+        <form class="search-form" action="search.html" method="get" role="search">
+          <input type="search" name="q" placeholder="글 검색 — 예: 정기결제, 회의록" aria-label="글 검색어" autocomplete="off">
+          <button type="submit" aria-label="검색">검색</button>
+        </form>
+      </div>
+      <div class="filters" role="group" aria-label="카테고리 필터">
+        <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">전체 <span>4</span></button><button class="chip" type="button" data-filter="essay" aria-pressed="false">에세이 · 사유 <span>2</span></button><button class="chip" type="button" data-filter="system" aria-pressed="false">창작과 시스템 <span>2</span></button>
+      </div>
+      <div class="tag-filters" role="group" aria-label="태그 필터">
+        <button class="tag-chip" type="button" data-tag="기록">#기록<span>2</span></button><button class="tag-chip" type="button" data-tag="조직문화">#조직문화<span>2</span></button><button class="tag-chip" type="button" data-tag="직장생활">#직장생활<span>2</span></button><button class="tag-chip" type="button" data-tag="AI 글쓰기">#AI 글쓰기<span>1</span></button><button class="tag-chip" type="button" data-tag="AI 티">#AI 티<span>1</span></button><button class="tag-chip" type="button" data-tag="결과 통보">#결과 통보<span>1</span></button><button class="tag-chip" type="button" data-tag="담당">#담당<span>1</span></button><button class="tag-chip" type="button" data-tag="리더십">#리더십<span>1</span></button><button class="tag-chip" type="button" data-tag="사고">#사고<span>1</span></button><button class="tag-chip" type="button" data-tag="실패">#실패<span>1</span></button><button class="tag-chip" type="button" data-tag="위임">#위임<span>1</span></button><button class="tag-chip" type="button" data-tag="인정">#인정<span>1</span></button><button class="tag-chip" type="button" data-tag="일 잘하는 사람">#일 잘하는 사람<span>1</span></button><button class="tag-chip" type="button" data-tag="창작과 시스템">#창작과 시스템<span>1</span></button><button class="tag-chip" type="button" data-tag="초안">#초안<span>1</span></button><button class="tag-chip" type="button" data-tag="탈락">#탈락<span>1</span></button>
       </div>
       <ol class="cards">
-      <li class="card" data-cat="system">
+      <li class="card" data-cat="system" data-tags="직장생활|회의록|인정|담당|조직문화|기록|NoOne">
         <a href="posts/04-stand-out-without-noise.html">
           <div class="card-media">
-            <img src="assets/img/cover-04.jpg" alt="" width="1200" height="750" loading="lazy">
+            <picture><source type="image/webp" srcset="assets/img/cover-04-720.webp 720w, assets/img/cover-04.webp 1280w" sizes="(min-width: 1120px) 350px, (min-width: 620px) 45vw, 92vw"><img src="assets/img/cover-04.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"></picture>
             <span class="card-no">04</span>
           </div>
           <div class="card-body">
             <p class="card-meta"><span class="cat">창작과 시스템</span><time datetime="2026-12-14">2026.12.14</time></p>
-            <h3 class="card-title">조직에서 군계일학이 되는 방법</h3>
-            <p class="card-excerpt">일이 굴러가기 시작하면 아무도 묻지 않는다.</p>
+            <h3 class="card-title">회의록에 안 적히는 일을 맡는 사람이 결국 인정받는다</h3>
+            <p class="card-excerpt">말로 얻은 인정은 다음 회의까지만 간다. 비어 있는 칸 하나가 그 자리를 대신 말해 준다.</p>
             <p class="card-foot"><span>읽기 4분</span><span class="arrow">→</span></p>
           </div>
         </a>
       </li>
-      <li class="card" data-cat="essay">
+      <li class="card" data-cat="essay" data-tags="실패|결과 통보|탈락|기록|피드백|회고|NoOne">
         <a href="posts/03-anatomy-of-failure.html">
           <div class="card-media">
-            <img src="assets/img/cover-03.jpg" alt="" width="1200" height="750" loading="lazy">
+            <picture><source type="image/webp" srcset="assets/img/cover-03-720.webp 720w, assets/img/cover-03.webp 1280w" sizes="(min-width: 1120px) 350px, (min-width: 620px) 45vw, 92vw"><img src="assets/img/cover-03.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture>
             <span class="card-no">03</span>
           </div>
           <div class="card-body">
             <p class="card-meta"><span class="cat">에세이 · 사유</span><time datetime="2026-12-12">2026.12.12</time></p>
-            <h3 class="card-title">아무도 가르쳐주지 않는 실패의 사용법</h3>
-            <p class="card-excerpt">결과를 읽는 일이 유난히 오래 걸리는 건 그전까지 기다려 왔기 때문이다.</p>
+            <h3 class="card-title">결과 통보 메일을 세 번 읽는 사람 — 실패를 &#x27;다음 할 일&#x27;로 바꾸는 법</h3>
+            <p class="card-excerpt">결과 메일을 세 번 읽는 밤에도 남길 것은 하나다. 다음에 어디부터 손댈지 적어 두는 일.</p>
             <p class="card-foot"><span>읽기 4분</span><span class="arrow">→</span></p>
           </div>
         </a>
       </li>
-      <li class="card" data-cat="system">
+      <li class="card" data-cat="system" data-tags="AI 글쓰기|AI 티|초안|프롬프트|사고|창작과 시스템|NoOne">
         <a href="posts/02-ai-thinking-gap.html">
           <div class="card-media">
-            <img src="assets/img/cover-02.jpg" alt="" width="1200" height="750" loading="lazy">
+            <picture><source type="image/webp" srcset="assets/img/cover-02-720.webp 720w, assets/img/cover-02.webp 1280w" sizes="(min-width: 1120px) 350px, (min-width: 620px) 45vw, 92vw"><img src="assets/img/cover-02.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture>
             <span class="card-no">02</span>
           </div>
           <div class="card-body">
             <p class="card-meta"><span class="cat">창작과 시스템</span><time datetime="2026-12-09">2026.12.09</time></p>
-            <h3 class="card-title">AI를 잘 쓰는 사람과 AI에 생각을 빼앗긴 사람의 차이</h3>
-            <p class="card-excerpt">그 답을 아직 모른다면 이 글이 해결한 것은 빈 화면이다. 처음의 난처함은 그대로 남아 있다.</p>
-            <p class="card-foot"><span>읽기 5분</span><span class="arrow">→</span></p>
-          </div>
-        </a>
-      </li>
-      <li class="card" data-cat="essay">
-        <a href="posts/01-competent-leader-debt.html">
-          <div class="card-media">
-            <img src="assets/img/cover-01.jpg" alt="" width="1200" height="750" loading="lazy">
-            <span class="card-no">01</span>
-          </div>
-          <div class="card-body">
-            <p class="card-meta"><span class="cat">에세이 · 사유</span><time datetime="2026-12-07">2026.12.07</time></p>
-            <h3 class="card-title">당신이 유능할수록 조직은 무능해질 수 있다</h3>
-            <p class="card-excerpt">한 사람이 빠졌다고 일상적인 업무까지 멈춰 선다면, 그동안 그 조직은 대체 무엇을 배우고 있었던 것일까.</p>
+            <h3 class="card-title">AI 글쓰기 티 안 나는 법 — 초안 받기 전에 한 줄 쓰는 이유</h3>
+            <p class="card-excerpt">답을 빨리 받는 일과 생각을 맡기는 일은 다르다. 초안을 받기 전에 남겨 둘 한 줄이 그 차이를 만든다.</p>
             <p class="card-foot"><span>읽기 6분</span><span class="arrow">→</span></p>
           </div>
         </a>
       </li>
+      <li class="card" data-cat="essay" data-tags="일 잘하는 사람|직장생활|조직문화|위임|판단의 부채|리더십|NoOne">
+        <a href="posts/01-competent-leader-debt.html">
+          <div class="card-media">
+            <picture><source type="image/webp" srcset="assets/img/cover-01-720.webp 720w, assets/img/cover-01.webp 1280w" sizes="(min-width: 1120px) 350px, (min-width: 620px) 45vw, 92vw"><img src="assets/img/cover-01.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture>
+            <span class="card-no">01</span>
+          </div>
+          <div class="card-body">
+            <p class="card-meta"><span class="cat">에세이 · 사유</span><time datetime="2026-12-07">2026.12.07</time></p>
+            <h3 class="card-title">일 잘하는 사람이 조직을 망치는 이유 — &#x27;판단의 부채&#x27;</h3>
+            <p class="card-excerpt">한 사람이 자리를 비우면 회의가 길어지는 조직. 그 칸에 쌓이는 건 업무가 아니라 판단의 부채다.</p>
+            <p class="card-foot"><span>읽기 7분</span><span class="arrow">→</span></p>
+          </div>
+        </a>
+      </li>
       </ol>
-      <p class="empty" hidden>이 카테고리의 글은 아직 없습니다.</p>
+      <p class="empty" hidden>이 조건에 맞는 글은 아직 없습니다.</p>
     </div>
   </section>
 </main>
@@ -143,6 +154,6 @@
     <a class="foot-rss" href="rss.xml">RSS 구독</a>
   </div>
 </footer>
-<script src="assets/site.js?v=bdfb0416" defer></script>
+<script src="assets/site.js?v=9e4f3b33" defer></script>
 </body>
 </html>

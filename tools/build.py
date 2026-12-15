@@ -3,13 +3,26 @@
 """nowon-blog 정적 사이트 빌더.
 
 content/*.md (YAML 앞부분 + 본문) 을 읽어
-  index.html · posts/<slug>.html · rss.xml · sitemap.xml · 404.html
-을 만듭니다. 표준 라이브러리만 씁니다.
+  index.html · posts/<slug>.html · search.html · search.json
+  rss.xml · sitemap.xml · 404.html
+을 만듭니다. 표준 라이브러리만 씁니다(Pillow는 있으면 이미지 크기를 읽는 데만).
 
     python3 tools/build.py            # 사이트 생성
-    python3 tools/build.py --check    # 생성만 하고 커밋 가능 여부만 확인
+    python3 tools/build.py --check    # 임시 폴더에서만 생성해 보고 결과만 확인
+
+검색엔진 소유확인·계측 설정은 저장소 루트의 `site.config.json` 에 넣거나
+같은 이름의 환경변수로 넘깁니다. 비어 있으면 해당 태그를 만들지 않습니다.
+
+    {
+      "google_site_verification": "…",   # GSC HTML 태그 인증 값(content만)
+      "naver_site_verification": "…",    # 네이버 서치어드바이저 메타 인증 값
+      "goatcounter": "nowon",            # 예: nowon.goatcounter.com — 쿠키 없는 방문 계측
+      "utterances_repo": "owner/repo"    # utterances 앱을 저장소에 설치한 뒤에만
+    }
 
 글을 추가하려면 content/ 에 파일 하나를 더 넣고 다시 돌리면 됩니다.
+본문 문법: `## 소제목`, `> 인용구`, `- 목록`, `![설명](assets/img/x.jpg)`,
+`::: memo 제목` … `:::` (남겨 둘 체크리스트 상자), `― NoOne` (서명).
 """
 from __future__ import annotations
 
@@ -17,10 +30,14 @@ import html
 import json
 import os
 import re
+import shutil
+import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
+CONFIG_PATH = os.path.join(ROOT, "site.config.json")
 
 SITE_URL = "https://deepblue0728-web.github.io/nowon-blog/"
 SITE_NAME = "노원 (NoOne)"
@@ -36,11 +53,47 @@ LEAK_PATTERNS = [
     ("계좌 언급", re.compile(r"계좌\s*번호|입금\s*계좌")),
 ]
 
-CAT_KEY = {"에세이 · 사유": "essay", "창작과 시스템": "system"}
-CAT_ORDER = ["에세이 · 사유", "창작과 시스템"]
+CAT_KEY = {"에세이 · 사유": "essay", "창작과 시스템": "system", "생활과 구조": "life"}
+CAT_ORDER = ["에세이 · 사유", "창작과 시스템", "생활과 구조"]
+
+CONFIG_DEFAULTS = {
+    "google_site_verification": "",
+    "naver_site_verification": "",
+    "goatcounter": "",
+    "utterances_repo": "",
+}
+
+
+def load_config():
+    cfg = dict(CONFIG_DEFAULTS)
+    try:
+        with open(CONFIG_PATH, encoding="utf-8") as fh:
+            cfg.update({k: v for k, v in json.load(fh).items() if k in CONFIG_DEFAULTS})
+    except (OSError, ValueError):
+        pass
+    for key in CONFIG_DEFAULTS:
+        env = os.environ.get(key.upper())
+        if env:
+            cfg[key] = env.strip()
+    return cfg
+
+
+CONFIG = load_config()
 
 
 # ── 원고 읽기 ────────────────────────────────────────────────
+def _split_tags(raw):
+    raw = raw.strip().strip("[]")
+    parts = raw.split(",")
+    tags, seen = [], set()
+    for part in parts:
+        tag = part.strip().strip("\"'")
+        if tag and tag not in seen:
+            seen.add(tag)
+            tags.append(tag)
+    return tags
+
+
 def parse_post(path):
     text = open(path, encoding="utf-8").read().replace("\r\n", "\n")
     if not text.startswith("---\n"):
@@ -52,6 +105,7 @@ def parse_post(path):
             continue
         k, v = line.split(":", 1)
         meta[k.strip()] = v.strip()
+    body = body.strip("\n")
     post = {
         "slug": meta["slug"],
         "issue": int(meta["issue"]),
@@ -60,19 +114,22 @@ def parse_post(path):
         "category": meta["category"],
         "cover": meta["cover"],
         "excerpt": meta["excerpt"],
-        "minutes": int(meta["minutes"]),
-        "chars": int(meta["chars"]),
-        "body": body.strip("\n"),
+        "description": meta.get("description") or meta["excerpt"],
+        "tags": _split_tags(meta.get("tags", "")),
+        "body": body,
     }
     post["cat_key"] = CAT_KEY.get(post["category"], "etc")
     post["url"] = f"posts/{post['slug']}.html"
     post["abs_url"] = SITE_URL + post["url"]
+    post["chars"] = syllables(re.sub(r"[#>*!\[\]()\-:]|assets/\S+", "", body))
+    post["minutes"] = max(1, round(post["chars"] / 500))
     return post
 
 
-def load_posts():
-    posts = [parse_post(os.path.join(CONTENT, f))
-             for f in sorted(os.listdir(CONTENT)) if f.endswith(".md")]
+def load_posts(content_dir=None):
+    content_dir = content_dir or CONTENT
+    posts = [parse_post(os.path.join(content_dir, f))
+             for f in sorted(os.listdir(content_dir)) if f.endswith(".md")]
     posts.sort(key=lambda p: p["issue"], reverse=True)
     return posts
 
@@ -81,27 +138,117 @@ def load_posts():
 def inline(s):
     s = html.escape(s, quote=False)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"\[(.+?)\]\((https?://[^\s)]+)\)", r'<a class="link" href="\2">\1</a>', s)
     return s
 
 
-def blocks_to_html(body):
-    out, i = [], 0
+IMG_RX = re.compile(r"^!\[(.*?)\]\((\S+?)\)$")
+
+
+def image_size(rel):
+    """이미지의 실제 픽셀 크기. Pillow가 없으면 None."""
+    try:
+        from PIL import Image
+    except Exception:
+        return None
+    path = rel if os.path.isabs(rel) else os.path.join(ROOT, rel)
+    try:
+        with Image.open(path) as im:
+            return im.size
+    except Exception:
+        return None
+
+
+def picture(rel, prefix="", alt="", sizes="", loading="lazy", cls=""):
+    """<picture> — WebP가 있으면 먼저 보내고 JPEG로 받쳐 준다. 폭 720 변형도 함께."""
+    base = rel[:-4] if rel.lower().endswith((".jpg", ".jpeg")) else rel
+    webp = base + ".webp"
+    webp720 = base + "-720.webp"
+    jpg720 = base + "-720.jpg"
+    have = lambda p: os.path.exists(os.path.join(ROOT, p))
+    sizes_attr = f' sizes="{sizes}"' if sizes else ""
+    dims = image_size(rel)
+    size_attr = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
+    load = ' loading="eager" fetchpriority="high"' if loading == "eager" else f' loading="{loading}" decoding="async"'
+    cls_attr = f' class="{cls}"' if cls else ""
+    if have(webp):
+        srcset = []
+        if have(webp720):
+            srcset.append(f"{prefix}{webp720} 720w")
+        srcset.append(f"{prefix}{webp} {dims[0] if dims else 1344}w")
+        src = f'<source type="image/webp" srcset="{", ".join(srcset)}"{sizes_attr}>'
+    else:
+        src = ""
+    fallback = f"{prefix}{rel}"
+    return (f'<picture>{src}<img src="{fallback}" alt="{html.escape(alt)}"{size_attr}{load}{cls_attr}></picture>')
+
+
+def blocks_to_html(body, prefix=""):
+    out, headings = [], []
     blocks = [b for b in body.split("\n\n") if b.strip()]
-    for block in blocks:
+    i = 0
+    while i < len(blocks):
+        block = blocks[i]
         lines = block.split("\n")
         first = lines[0]
-        if first.startswith("## "):
-            out.append(f"    <h2>{inline(first[3:].strip())}</h2>")
+        if first.startswith("::: "):
+            head_line = first[4:].strip()
+            head_type, _, rest = head_line.partition(" ")
+            label = rest.strip() if head_type in ("memo", "note", "check") and rest.strip() else head_line
+            chunks = [l.strip() for l in lines[1:] if l.strip()]
+            i += 1
+            while i < len(blocks):
+                closed = False
+                for line in blocks[i].split("\n"):
+                    text = line.strip()
+                    if text == ":::":
+                        closed = True
+                        break
+                    if text:
+                        chunks.append(text)
+                i += 1
+                if closed:
+                    break
+            items = [c[2:].strip() if c.startswith(("- ", "* ")) else c for c in chunks]
+            lis = "\n".join(f"      <li>{inline(t)}</li>" for t in items)
+            out.append(
+                '    <aside class="memo">\n'
+                f'      <p class="memo-title">{inline(label)}</p>\n'
+                f"      <ul>\n{lis}\n      </ul>\n"
+                "    </aside>"
+            )
+            continue
+        elif first.startswith("## "):
+            num = len(headings) + 1
+            title = first[3:].strip()
+            heads = re.sub(r"^\d+\.\s*", "", title)
+            headings.append({"id": f"sec-{num}", "title": heads})
+            out.append(f'    <h2 id="sec-{num}">{inline(title)}</h2>')
         elif first.startswith("> "):
             quoted = " ".join(l[2:].strip() if l.startswith("> ") else l.strip() for l in lines)
             out.append(f"    <blockquote><p>{inline(quoted)}</p></blockquote>")
         elif first.strip() == "― NoOne":
             out.append('    <p class="sign">― NoOne</p>')
+        elif IMG_RX.match(first.strip()):
+            m = IMG_RX.match(first.strip())
+            alt, src = m.group(1), m.group(2)
+            out.append(f'    <figure class="prose-figure">{picture(src, prefix, alt=alt, sizes="(min-width: 700px) 684px, 100vw")}</figure>')
+        elif all(l.startswith(("- ", "* ")) for l in lines if l.strip()):
+            lis = "\n".join(f"      <li>{inline(l[2:].strip())}</li>" for l in lines if l.strip())
+            out.append(f"    <ul>\n{lis}\n    </ul>")
+        elif re.match(r"^\d+\.\s", first.strip()):
+            lis = "\n".join(f"      <li>{inline(re.sub(r'^\d+\.\s*', '', l.strip()))}</li>"
+                            for l in lines if l.strip())
+            out.append(f"    <ol>\n{lis}\n    </ol>")
         else:
             text = " ".join(l.strip() for l in lines)
             out.append(f"    <p>{inline(text)}</p>")
         i += 1
-    return "\n".join(out)
+    return "\n".join(out), headings
+
+
+def syllables(s):
+    return sum(1 for ch in s if not ch.isspace())
 
 
 def ko_date(iso):
@@ -117,9 +264,8 @@ def dot_date(iso):
 def asset_version(rel):
     """파일 내용 해시 8자 — 고칠 때마다 브라우저 캐시가 자동으로 갱신된다."""
     import hashlib
-    path = os.path.join(ROOT, rel)
     try:
-        data = open(path, "rb").read()
+        data = open(os.path.join(ROOT, rel), "rb").read()
     except OSError:
         return "0"
     return hashlib.md5(data).hexdigest()[:8]
@@ -127,6 +273,28 @@ def asset_version(rel):
 
 CSS_V = None
 JS_V = None
+
+
+def verification_meta():
+    lines = []
+    g = CONFIG.get("google_site_verification", "")
+    n = CONFIG.get("naver_site_verification", "")
+    if g:
+        lines.append(f'<meta name="google-site-verification" content="{html.escape(g)}">')
+    if n:
+        lines.append(f'<meta name="naver-site-verification" content="{html.escape(n)}">')
+    if not g or not n:
+        missing = [name for name, val in (("google-site-verification", g), ("naver-site-verification", n)) if not val]
+        lines.append(f"<!-- 소유확인 메타 슬롯: {', '.join(missing)} 값이 site.config.json 에 비어 있어 생략됨 -->")
+    return "\n".join(lines)
+
+
+def analytics_snippet():
+    code = CONFIG.get("goatcounter", "")
+    if not code:
+        return ""
+    return (f'<script data-goatcounter="https://{code}.goatcounter.com/count" '
+            'async src="//gc.zgo.at/count.js"></script>')
 
 
 def head(title, desc, canonical, prefix="", og_type="website", og_image=None):
@@ -138,6 +306,7 @@ def head(title, desc, canonical, prefix="", og_type="website", og_image=None):
 <meta name="author" content="{AUTHOR}">
 <link rel="canonical" href="{canonical}">
 <meta name="theme-color" content="#0D0F12">
+{verification_meta()}
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{html.escape(title)}">
@@ -151,7 +320,8 @@ def head(title, desc, canonical, prefix="", og_type="website", og_image=None):
 <link rel="alternate" type="application/rss+xml" title="{SITE_NAME} · RSS" href="{prefix}rss.xml">
 <link rel="preload" href="{prefix}assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{prefix}assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_V}">"""
+<link rel="stylesheet" href="{prefix}assets/site.css?v={CSS_V}">
+{analytics_snippet()}"""
 
 
 def header(prefix=""):
@@ -164,6 +334,7 @@ def header(prefix=""):
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="{prefix}index.html#archive">글</a>
       <a href="{prefix}index.html#about">소개</a>
+      <a class="nav-search" href="{prefix}search.html" aria-label="글 검색">검색</a>
       <a href="{prefix}rss.xml">RSS</a>
     </nav>
   </div>
@@ -179,6 +350,109 @@ def footer(prefix=""):
     <a class="foot-rss" href="{prefix}rss.xml">RSS 구독</a>
   </div>
 </footer>"""
+
+
+def website_ld(posts):
+    graph = [
+        {
+            "@type": "WebSite",
+            "@id": SITE_URL + "#website",
+            "url": SITE_URL,
+            "name": SITE_NAME,
+            "alternateName": "NoOne",
+            "description": SITE_DESC,
+            "inLanguage": "ko",
+            "publisher": {"@id": SITE_URL + "#person"},
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": {"@type": "EntryPoint", "urlTemplate": SITE_URL + "search.html?q={search_term_string}"},
+                "query-input": "required name=search_term_string",
+            },
+        },
+        {
+            "@type": "Person",
+            "@id": SITE_URL + "#person",
+            "name": "노원",
+            "alternateName": "NoOne",
+            "url": SITE_URL,
+            "description": "일과 조직, 도구와 사고, 실패에 대하여 쓰는 필명 작가.",
+        },
+        {
+            "@type": "Blog",
+            "@id": SITE_URL + "#blog",
+            "url": SITE_URL,
+            "name": SITE_NAME,
+            "description": SITE_DESC,
+            "inLanguage": "ko",
+            "author": {"@id": SITE_URL + "#person"},
+            "publisher": {"@id": SITE_URL + "#person"},
+            "blogPost": [
+                {"@type": "BlogPosting", "headline": p["title"], "url": p["abs_url"], "datePublished": p["date"]}
+                for p in posts
+            ],
+        },
+    ]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
+def post_ld(post):
+    graph = [
+        {
+            "@type": "BlogPosting",
+            "@id": post["abs_url"] + "#post",
+            "headline": post["title"],
+            "description": post["description"],
+            "datePublished": post["date"],
+            "dateModified": post["date"],
+            "inLanguage": "ko",
+            "articleSection": post["category"],
+            "keywords": ", ".join(post["tags"]),
+            "wordCount": post["chars"],
+            "timeRequired": f"PT{post['minutes']}M",
+            "author": {"@type": "Person", "name": "노원", "alternateName": "NoOne", "url": SITE_URL},
+            "publisher": {"@type": "Person", "name": "노원", "alternateName": "NoOne", "url": SITE_URL},
+            "mainEntityOfPage": {"@type": "WebPage", "@id": post["abs_url"]},
+            "image": [SITE_URL + post["cover"]],
+            "isPartOf": {"@id": SITE_URL + "#blog"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "노원 (NoOne)", "item": SITE_URL},
+                {"@type": "ListItem", "position": 2, "name": post["category"], "item": SITE_URL + "index.html#archive"},
+                {"@type": "ListItem", "position": 3, "name": post["title"]},
+            ],
+        },
+    ]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+
+
+def tag_links(post, prefix=""):
+    if not post["tags"]:
+        return ""
+    items = "".join(
+        f'<a class="tag" href="{prefix}index.html?tag={html.escape(t, quote=True)}#archive">{html.escape(t)}</a>'
+        for t in post["tags"]
+    )
+    return f'<p class="tag-row">{items}</p>'
+
+
+def card(post):
+    tags = "|".join(post["tags"])
+    return f"""      <li class="card" data-cat="{post['cat_key']}" data-tags="{html.escape(tags, quote=True)}">
+        <a href="{post['url']}">
+          <div class="card-media">
+            {picture(post['cover'], alt="", sizes="(min-width: 1120px) 350px, (min-width: 620px) 45vw, 92vw")}
+            <span class="card-no">{post['issue']:02d}</span>
+          </div>
+          <div class="card-body">
+            <p class="card-meta"><span class="cat">{post['category']}</span><time datetime="{post['date']}">{dot_date(post['date'])}</time></p>
+            <h3 class="card-title">{html.escape(post['title'])}</h3>
+            <p class="card-excerpt">{html.escape(post['excerpt'])}</p>
+            <p class="card-foot"><span>읽기 {post['minutes']}분</span><span class="arrow">→</span></p>
+          </div>
+        </a>
+      </li>"""
 
 
 # ── index.html ──────────────────────────────────────────────
@@ -197,22 +471,20 @@ def build_index(posts):
                 f'{c} <span>{counts[c]}</span></button>'
             )
 
-    cards = []
+    tag_counts = {}
     for p in posts:
-        cards.append(f"""      <li class="card" data-cat="{p['cat_key']}">
-        <a href="{p['url']}">
-          <div class="card-media">
-            <img src="{p['cover']}" alt="" width="1200" height="750" loading="lazy">
-            <span class="card-no">{p['issue']:02d}</span>
-          </div>
-          <div class="card-body">
-            <p class="card-meta"><span class="cat">{p['category']}</span><time datetime="{p['date']}">{dot_date(p['date'])}</time></p>
-            <h3 class="card-title">{html.escape(p['title'])}</h3>
-            <p class="card-excerpt">{html.escape(p['excerpt'])}</p>
-            <p class="card-foot"><span>읽기 {p['minutes']}분</span><span class="arrow">→</span></p>
-          </div>
-        </a>
-      </li>""")
+        for t in p["tags"]:
+            tag_counts[t] = tag_counts.get(t, 0) + 1
+    BRAND_TAGS = {"노원", "NoOne"}
+    tag_pairs = [(t, n) for t, n in tag_counts.items() if t not in BRAND_TAGS]
+    tag_pairs.sort(key=lambda kv: (-kv[1], kv[0]))
+    tag_chips = "".join(
+        f'<button class="tag-chip" type="button" data-tag="{html.escape(t, quote=True)}">#{html.escape(t)}'
+        f'<span>{n}</span></button>'
+        for t, n in tag_pairs[:16]
+    )
+
+    cards = "\n".join(card(p) for p in posts)
 
     stats = [f'<li><strong>{total}</strong>편의 글</li>']
     for c in CAT_ORDER:
@@ -221,16 +493,19 @@ def build_index(posts):
             stats.append(f'<li><strong>{counts[c]}</strong>{short}</li>')
     stats.append(f'<li><strong>{dot_date(latest["date"])[5:]}</strong>최근 발행</li>')
 
+    ld = website_ld(posts)
+
     doc = f"""<!doctype html>
 <html lang="ko">
 <head>
 {head(f"{SITE_NAME} — 에세이 아카이브", SITE_DESC, SITE_URL)}
+<script type="application/ld+json">{ld}</script>
 </head>
 <body>
 {header()}
 <main id="main">
   <section class="hero">
-    <img class="hero-img" src="assets/img/hero.jpg" alt="" width="1536" height="640">
+    {picture("assets/img/hero.jpg", alt="", sizes="100vw", loading="eager", cls="hero-img")}
     <div class="hero-inner">
       <p class="eyebrow">Essay Archive · 2026</p>
       <h1 class="hero-title">노원 <span>(NoOne)</span></h1>
@@ -261,14 +536,21 @@ def build_index(posts):
     <div class="inner">
       <div class="archive-head">
         <h2 class="h-section">글</h2>
-        <div class="filters" role="group" aria-label="카테고리 필터">
-          {''.join(chips)}
-        </div>
+        <form class="search-form" action="search.html" method="get" role="search">
+          <input type="search" name="q" placeholder="글 검색 — 예: 정기결제, 회의록" aria-label="글 검색어" autocomplete="off">
+          <button type="submit" aria-label="검색">검색</button>
+        </form>
+      </div>
+      <div class="filters" role="group" aria-label="카테고리 필터">
+        {''.join(chips)}
+      </div>
+      <div class="tag-filters" role="group" aria-label="태그 필터">
+        {tag_chips}
       </div>
       <ol class="cards">
-{chr(10).join(cards)}
+{cards}
       </ol>
-      <p class="empty" hidden>이 카테고리의 글은 아직 없습니다.</p>
+      <p class="empty" hidden>이 조건에 맞는 글은 아직 없습니다.</p>
     </div>
   </section>
 </main>
@@ -281,6 +563,15 @@ def build_index(posts):
 
 
 # ── posts/<slug>.html ───────────────────────────────────────
+def related_posts(post, posts, limit=3):
+    def score(other):
+        shared = len(set(other["tags"]) & set(post["tags"]))
+        return (shared * 2 + (1 if other["category"] == post["category"] else 0), other["issue"])
+    candidates = [p for p in posts if p["slug"] != post["slug"]]
+    candidates.sort(key=score, reverse=True)
+    return candidates[:limit]
+
+
 def build_post(post, posts):
     idx = posts.index(post)
     newer = posts[idx - 1] if idx > 0 else None
@@ -302,27 +593,66 @@ def build_post(post, posts):
     else:
         nav.append('      <span class="nav-card is-empty" aria-hidden="true"></span>')
 
-    ld = {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": post["title"],
-        "datePublished": post["date"],
-        "dateModified": post["date"],
-        "inLanguage": "ko",
-        "articleSection": post["category"],
-        "wordCount": post["chars"],
-        "author": {"@type": "Person", "name": "노원", "alternateName": "NoOne"},
-        "publisher": {"@type": "Person", "name": "노원", "alternateName": "NoOne"},
-        "mainEntityOfPage": post["abs_url"],
-        "image": SITE_URL + post["cover"],
-    }
-    ld_json = json.dumps(ld, ensure_ascii=False, indent=None)
+    body_html, headings = blocks_to_html(post["body"], prefix="../")
+
+    toc = ""
+    if len(headings) >= 2:
+        items = "".join(f'<li><a href="#{h["id"]}">{html.escape(h["title"])}</a></li>' for h in headings)
+        toc = f"""      <aside class="post-toc" aria-label="목차">
+        <details open>
+          <summary>목차</summary>
+          <ol>{items}</ol>
+        </details>
+      </aside>"""
+
+    related = related_posts(post, posts)
+    related_html = ""
+    if related:
+        items = []
+        for r in related:
+            items.append(f"""          <li class="rel-card">
+            <a href="{r['slug']}.html">
+              <span class="k">{r['issue']:02d}호 · {r['category']}</span>
+              <strong>{html.escape(r['title'])}</strong>
+            </a>
+          </li>""")
+        related_html = f"""    <section class="related" aria-label="이어 읽기">
+      <h2 class="related-head">이어 읽기</h2>
+      <ul>
+{chr(10).join(items)}
+      </ul>
+    </section>"""
+
+    repo = CONFIG.get("utterances_repo", "")
+    if repo:
+        comments = f"""    <section class="comments" aria-label="댓글">
+      <h2 class="comments-head">댓글</h2>
+      <script src="https://utteranc.es/client.js"
+        repo="{html.escape(repo)}"
+        issue-term="pathname"
+        theme="github-dark"
+        crossorigin="anonymous"
+        async>
+      </script>
+    </section>"""
+    else:
+        comments = """    <section class="comments" aria-label="댓글 안내">
+      <div class="comment-note">
+        <p>댓글 창은 아직 열지 않았습니다. 지금은 인용하고 싶은 문장이 있으면 <strong>링크 복사</strong>로 가져가시면 됩니다.</p>
+        <p>새 글은 <a class="link" href="../rss.xml">RSS</a>로 받아 볼 수 있습니다.</p>
+      </div>
+    </section>"""
+
+    from urllib.parse import quote
+    share_text = quote(post["title"] + " — 노원 (NoOne)")
+    x_url = ("https://twitter.com/intent/tweet?text=" + share_text
+             + "&amp;url=" + quote(post["abs_url"], safe=""))
 
     doc = f"""<!doctype html>
 <html lang="ko">
 <head>
-{head(f"{post['title']} — {SITE_NAME}", post['excerpt'], post['abs_url'], prefix="../", og_type="article", og_image=SITE_URL + post['cover'])}
-<script type="application/ld+json">{ld_json}</script>
+{head(f"{post['title']} — {SITE_NAME}", post['description'], post['abs_url'], prefix="../", og_type="article", og_image=SITE_URL + post['cover'])}
+<script type="application/ld+json">{post_ld(post)}</script>
 </head>
 <body>
 {header("../")}
@@ -334,11 +664,22 @@ def build_post(post, posts):
       <p class="post-meta"><time datetime="{post['date']}">{ko_date(post['date'])}</time><span class="sep">·</span><span>{post['chars']:,}자</span><span class="sep">·</span><span>약 {post['minutes']}분</span></p>
     </header>
     <figure class="post-cover">
-      <img src="../{post['cover']}" alt="" width="1200" height="675">
+      {picture(post['cover'], "../", "", sizes="(min-width: 960px) 920px, 100vw", loading="eager")}
     </figure>
-    <div class="prose">
-{blocks_to_html(post['body'])}
+    <div class="post-body">
+{toc}
+      <div class="prose">
+{body_html}
+      </div>
     </div>
+    <div class="post-actions" data-share>
+      <button class="share-btn" type="button" data-copy="{html.escape(post['abs_url'], quote=True)}">링크 복사</button>
+      <a class="share-btn" href="{x_url}" target="_blank" rel="noopener noreferrer">X로 공유</a>
+      <a class="share-btn" href="../rss.xml">RSS 구독</a>
+    </div>
+{tag_links(post, "../")}
+{comments}
+{related_html}
     <nav class="post-nav" aria-label="다른 글">
 {chr(10).join(nav)}
     </nav>
@@ -356,15 +697,76 @@ def build_post(post, posts):
     return doc
 
 
+# ── search.html · search.json ───────────────────────────────
+def build_search(posts):
+    ld = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "글 검색 — 노원 (NoOne)",
+        "url": SITE_URL + "search.html",
+        "isPartOf": {"@id": SITE_URL + "#website"},
+    }, ensure_ascii=False)
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+{head("글 검색 — " + SITE_NAME, "노원 (NoOne) 블로그의 글을 제목·태그·본문으로 찾습니다.", SITE_URL + "search.html")}
+<meta name="robots" content="noindex, follow">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+{header()}
+<main id="main" class="search-page">
+  <div class="inner">
+    <p class="eyebrow">Search</p>
+    <h1 class="h-section">글 검색</h1>
+    <form class="search-form search-form-lg" action="search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="찾는 말을 넣어 보세요 — 예: 정기결제, 회의록, AI" aria-label="글 검색어" autocomplete="off">
+      <button type="submit" aria-label="검색">검색</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+    <p class="search-tags" aria-label="자주 찾는 태그"></p>
+  </div>
+</main>
+{footer()}
+<script src="assets/site.js?v={JS_V}" defer></script>
+</body>
+</html>
+"""
+
+
+def build_search_json(posts):
+    data = []
+    for p in posts:
+        plain = re.sub(r"^#{1,6}\s*", "", p["body"])
+        plain = re.sub(r"^>\s*", "", plain, flags=re.M)
+        plain = re.sub(r"!\[.*?\]\(\S+?\)", "", plain)
+        plain = re.sub(r"[*]{2}", "", plain)
+        plain = re.sub(r"\s+", " ", plain).strip()
+        data.append({
+            "title": p["title"],
+            "url": p["url"],
+            "issue": p["issue"],
+            "date": p["date"],
+            "category": p["category"],
+            "excerpt": p["excerpt"],
+            "tags": p["tags"],
+            "text": plain[:1600],
+        })
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
 # ── rss.xml · sitemap.xml · 404 ─────────────────────────────
 def rfc822(iso):
-    d = datetime.strptime(iso, "%Y-%m-%d").replace(hour=9, tzinfo=KST)
+    d = datetime.strptime(iso, "%Y-%m-%d").replace(hour=20, tzinfo=KST)
     return d.strftime("%a, %d %b %Y %H:%M:%S +0900")
 
 
 def build_rss(posts):
     items = []
     for p in posts:
+        body_html, _ = blocks_to_html(p["body"], prefix=SITE_URL)
+        body_html = "\n".join(line.strip() for line in body_html.strip().split("\n"))
         items.append(f"""    <item>
       <title>{html.escape(p['title'])}</title>
       <link>{p['abs_url']}</link>
@@ -372,11 +774,14 @@ def build_rss(posts):
       <category>{html.escape(p['category'])}</category>
       <dc:creator>노원 (NoOne)</dc:creator>
       <pubDate>{rfc822(p['date'])}</pubDate>
-      <description>{html.escape(p['excerpt'])}</description>
+      <description>{html.escape(p['description'])}</description>
+      <content:encoded><![CDATA[<h1>{html.escape(p['title'])}</h1>
+{body_html}
+<p><a href="{p['abs_url']}">노원 (NoOne)에서 읽기</a></p>]]></content:encoded>
     </item>""")
     latest = rfc822(posts[0]["date"])
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>노원 (NoOne)</title>
     <link>{SITE_URL}</link>
@@ -391,9 +796,9 @@ def build_rss(posts):
 
 
 def build_sitemap(posts):
-    urls = [f"  <url><loc>{SITE_URL}</loc><lastmod>{datetime.now(KST):%Y-%m-%d}</lastmod><priority>1.0</priority></url>"]
+    urls = [f"  <url><loc>{SITE_URL}</loc><lastmod>{posts[0]['date']}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>"]
     for p in posts:
-        urls.append(f"  <url><loc>{p['abs_url']}</loc><lastmod>{p['date']}</lastmod><priority>0.8</priority></url>")
+        urls.append(f"  <url><loc>{p['abs_url']}</loc><lastmod>{p['date']}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "\n".join(urls) + "\n</urlset>\n")
@@ -423,11 +828,13 @@ def build_404():
 """
 
 
-def main():
-    global CSS_V, JS_V
+def build(site_root, content_dir, quiet=False):
+    global CSS_V, JS_V, ROOT
+    saved_root = ROOT
+    ROOT = site_root
     CSS_V = asset_version("assets/site.css")
     JS_V = asset_version("assets/site.js")
-    posts = load_posts()
+    posts = load_posts(content_dir)
     if not posts:
         raise SystemExit("content/ 에 글이 없습니다")
 
@@ -443,6 +850,8 @@ def main():
     dump("index.html", build_index(posts))
     for p in posts:
         dump(f"posts/{p['slug']}.html", build_post(p, posts))
+    dump("search.html", build_search(posts))
+    dump("search.json", build_search_json(posts))
     dump("rss.xml", build_rss(posts))
     dump("sitemap.xml", build_sitemap(posts))
     dump("404.html", build_404())
@@ -454,10 +863,26 @@ def main():
             if rx.search(text):
                 raise SystemExit(f"leak guard: {name} in {rel}")
 
-    print(f"built {len(posts)} posts → " + ", ".join(wrote))
-    for p in posts:
-        print(f"  {p['issue']:02d}호 {p['category']:<8} {p['date']} {p['title']}")
+    if not quiet:
+        print(f"built {len(posts)} posts → " + ", ".join(wrote))
+        for p in posts:
+            print(f"  {p['issue']:02d}호 {p['category']:<10} {p['date']} {p['chars']:,}자 {p['title']}")
+    ROOT = saved_root
+    return posts
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--check" in argv:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = os.path.join(tmp, "site")
+            shutil.copytree(ROOT, site, ignore=shutil.ignore_patterns(".git", "posts"))
+            build(site, os.path.join(site, "content"))
+        print("check ok — 임시 폴더에서만 빌드했습니다(저장소 변경 없음)")
+        return 0
+    build(ROOT, CONTENT)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

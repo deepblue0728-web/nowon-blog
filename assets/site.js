@@ -11,44 +11,253 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  // 카테고리 필터
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
-  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  // ── 목록 필터: 카테고리 + 태그 ─────────────────────────────
+  var chips = [].slice.call(document.querySelectorAll(".chip[data-filter]"));
+  var tagChips = [].slice.call(document.querySelectorAll(".tag-chip[data-tag]"));
+  var cards = [].slice.call(document.querySelectorAll(".card"));
   var empty = document.querySelector(".empty");
-  if (!chips.length || !cards.length) return;
+  if ((chips.length || tagChips.length) && cards.length) {
+    var state = { cat: "all", tag: "" };
 
-  var apply = function (key, updateHash) {
-    var shown = 0;
+    var paint = function (updateUrl) {
+      var shown = 0;
+      chips.forEach(function (chip) {
+        var on = chip.getAttribute("data-filter") === state.cat;
+        chip.classList.toggle("is-on", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      tagChips.forEach(function (chip) {
+        var on = chip.getAttribute("data-tag") === state.tag;
+        chip.classList.toggle("is-on", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      cards.forEach(function (card) {
+        var okCat = state.cat === "all" || card.getAttribute("data-cat") === state.cat;
+        var tags = (card.getAttribute("data-tags") || "").split("|");
+        var okTag = !state.tag || tags.indexOf(state.tag) !== -1;
+        var match = okCat && okTag;
+        card.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (empty) empty.hidden = shown !== 0;
+      if (!updateUrl) return;
+      var url = new URL(window.location.href);
+      if (state.cat === "all") url.searchParams.delete("cat");
+      else url.searchParams.set("cat", state.cat);
+      if (!state.tag) url.searchParams.delete("tag");
+      else url.searchParams.set("tag", state.tag);
+      url.hash = "archive";
+      history.replaceState(null, "", url.toString());
+    };
+
     chips.forEach(function (chip) {
-      var on = chip.getAttribute("data-filter") === key;
-      chip.classList.toggle("is-on", on);
-      chip.setAttribute("aria-pressed", on ? "true" : "false");
+      chip.addEventListener("click", function () {
+        state.cat = chip.getAttribute("data-filter");
+        if (state.cat !== "all") state.tag = "";
+        paint(true);
+      });
     });
-    cards.forEach(function (card) {
-      var match = key === "all" || card.getAttribute("data-cat") === key;
-      card.hidden = !match;
-      if (match) shown += 1;
+    tagChips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var tag = chip.getAttribute("data-tag");
+        state.tag = state.tag === tag ? "" : tag;
+        state.cat = "all";
+        paint(true);
+      });
     });
-    if (empty) empty.hidden = shown !== 0;
-    if (updateHash) {
-      var base = location.pathname + location.search;
-      if (key === "all") {
-        history.replaceState(null, "", base);
-      } else {
-        history.replaceState(null, "", base + "#" + key);
+
+    var params = new URLSearchParams(window.location.search);
+    var qTag = params.get("tag");
+    var qCat = params.get("cat");
+    if (qTag) state.tag = qTag;
+    if (qCat && !qTag) state.cat = qCat;
+    if (state.cat !== "all" || state.tag) paint(false);
+  }
+
+  // ── 글 목차: 읽는 자리 표시 ────────────────────────────────
+  var tocLinks = [].slice.call(document.querySelectorAll(".post-toc a[href^='#']"));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var targets = tocLinks
+      .map(function (link) {
+        return document.getElementById(link.getAttribute("href").slice(1));
+      })
+      .filter(Boolean);
+    var mark = function (id) {
+      tocLinks.forEach(function (link) {
+        link.classList.toggle("is-active", link.getAttribute("href") === "#" + id);
+      });
+    };
+    var watcher = new IntersectionObserver(
+      function (entries) {
+        var visible = entries.filter(function (e) {
+          return e.isIntersecting;
+        });
+        if (visible.length) mark(visible[0].target.id);
+      },
+      { rootMargin: "-88px 0px -68% 0px", threshold: 0 }
+    );
+    targets.forEach(function (t) {
+      watcher.observe(t);
+    });
+  }
+
+  // ── 링크 복사 ─────────────────────────────────────────────
+  var copyButtons = [].slice.call(document.querySelectorAll("[data-copy]"));
+  copyButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var text = button.getAttribute("data-copy");
+      var done = function () {
+        var old = button.textContent;
+        button.textContent = "복사됨";
+        button.classList.add("is-done");
+        window.setTimeout(function () {
+          button.textContent = old;
+          button.classList.remove("is-done");
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {
+          window.prompt("주소를 복사하세요", text);
+        });
+        return;
       }
-    }
-  };
-
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      apply(chip.getAttribute("data-filter"), true);
+      var box = document.createElement("textarea");
+      box.value = text;
+      box.setAttribute("readonly", "");
+      box.style.position = "fixed";
+      box.style.left = "-9999px";
+      document.body.appendChild(box);
+      box.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (err) {
+        window.prompt("주소를 복사하세요", text);
+      }
+      document.body.removeChild(box);
     });
   });
 
-  var initial = (location.hash || "").replace("#", "");
-  var known = chips.map(function (c) {
-    return c.getAttribute("data-filter");
-  });
-  if (initial && known.indexOf(initial) !== -1) apply(initial, false);
+  // ── 검색 페이지 ───────────────────────────────────────────
+  var resultList = document.querySelector(".search-results");
+  if (resultList) {
+    var status = document.querySelector(".search-status");
+    var tagBox = document.querySelector(".search-tags");
+    var form = document.querySelector(".search-form");
+    var input = form ? form.querySelector("input[name='q']") : null;
+    var posts = null;
+
+    var el = function (tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    };
+
+    var render = function (rows) {
+      resultList.textContent = "";
+      rows.forEach(function (post) {
+        var li = el("li", "search-result");
+        var a = el("a");
+        a.href = post.url;
+        a.appendChild(el("span", "k", post.date.replace(/-/g, ".") + " · " + post.category + " · " + post.issue + "호"));
+        a.appendChild(el("strong", "", post.title));
+        a.appendChild(el("p", "", post.excerpt));
+        li.appendChild(a);
+        resultList.appendChild(li);
+      });
+    };
+
+    var search = function (raw) {
+      var query = (raw || "").trim().toLowerCase();
+      if (status) {
+        status.textContent = query
+          ? ""
+          : "전체 " + posts.length + "편입니다. 찾는 말을 넣으면 제목·태그·본문에서 찾습니다.";
+      }
+      if (!query) {
+        render(posts.slice().sort(function (a, b) {
+          return a.issue < b.issue ? 1 : -1;
+        }));
+        return;
+      }
+      var terms = query.split(/\s+/).filter(Boolean);
+      var scored = [];
+      posts.forEach(function (post) {
+        var hay = {
+          title: post.title.toLowerCase(),
+          tags: post.tags.join(" ").toLowerCase(),
+          excerpt: post.excerpt.toLowerCase(),
+          text: post.text.toLowerCase()
+        };
+        var total = 0;
+        var matchedAll = true;
+        terms.forEach(function (term) {
+          var hit = 0;
+          if (hay.title.indexOf(term) !== -1) hit += 12;
+          if (hay.tags.indexOf(term) !== -1) hit += 7;
+          if (hay.excerpt.indexOf(term) !== -1) hit += 4;
+          if (hay.text.indexOf(term) !== -1) hit += 2;
+          if (!hit) matchedAll = false;
+          total += hit;
+        });
+        if (matchedAll && total) scored.push({ post: post, score: total });
+      });
+      scored.sort(function (a, b) {
+        return b.score - a.score || (a.post.issue < b.post.issue ? 1 : -1);
+      });
+      render(scored.map(function (row) {
+        return row.post;
+      }));
+      if (status) {
+        status.textContent = scored.length
+          ? "'" + raw.trim() + "' — " + scored.length + "편 찾음"
+          : "'" + raw.trim() + "' 에 맞는 글을 찾지 못했습니다. 다른 말로 해 보세요.";
+      }
+    };
+
+    fetch("search.json")
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        posts = data;
+        if (tagBox) {
+          var counts = {};
+          data.forEach(function (post) {
+            post.tags.forEach(function (tag) {
+              counts[tag] = (counts[tag] || 0) + 1;
+            });
+          });
+          Object.keys(counts)
+            .sort(function (a, b) {
+              return counts[b] - counts[a] || a.localeCompare(b, "ko");
+            })
+            .slice(0, 12)
+            .forEach(function (tag) {
+              var a = el("a", "", "#" + tag);
+              a.href = "search.html?q=" + encodeURIComponent(tag);
+              tagBox.appendChild(a);
+            });
+        }
+        var params = new URLSearchParams(window.location.search);
+        var query = params.get("q") || "";
+        if (input) input.value = query;
+        search(query);
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var value = input ? input.value : "";
+            var url = new URL(window.location.href);
+            if (value.trim()) url.searchParams.set("q", value.trim());
+            else url.searchParams.delete("q");
+            history.replaceState(null, "", url.toString());
+            search(value);
+          });
+        }
+      })
+      .catch(function () {
+        if (status) status.textContent = "검색 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.";
+      });
+  }
 })();
