@@ -94,7 +94,7 @@
 
   // ── 글 목차: 읽는 자리 표시 ────────────────────────────────
   var tocLinks = [].slice.call(document.querySelectorAll(".post-toc a[href^='#']"));
-  if (tocLinks.length && "IntersectionObserver" in window) {
+  if (tocLinks.length) {
     var targets = tocLinks
       .map(function (link) {
         return document.getElementById(link.getAttribute("href").slice(1));
@@ -105,18 +105,27 @@
         link.classList.toggle("is-active", link.getAttribute("href") === "#" + id);
       });
     };
-    var watcher = new IntersectionObserver(
-      function (entries) {
-        var visible = entries.filter(function (e) {
-          return e.isIntersecting;
-        });
-        if (visible.length) mark(visible[0].target.id);
+    var ticking = false;
+    var updateToc = function () {
+      ticking = false;
+      if (!targets.length) return;
+      var line = window.scrollY + 140;
+      var current = targets[0];
+      targets.forEach(function (target) {
+        if (target.getBoundingClientRect().top + window.scrollY <= line) current = target;
+      });
+      mark(current.id);
+    };
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateToc);
       },
-      { rootMargin: "-88px 0px -68% 0px", threshold: 0 }
+      { passive: true }
     );
-    targets.forEach(function (t) {
-      watcher.observe(t);
-    });
+    updateToc();
   }
 
   // ── 링크 복사 ─────────────────────────────────────────────
@@ -133,26 +142,32 @@
           button.classList.remove("is-done");
         }, 1600);
       };
+      var legacyCopy = function () {
+        var box = document.createElement("textarea");
+        box.value = text;
+        box.setAttribute("readonly", "");
+        box.style.position = "fixed";
+        box.style.left = "-9999px";
+        document.body.appendChild(box);
+        box.select();
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(box);
+        return ok;
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () {
-          window.prompt("주소를 복사하세요", text);
+          if (!legacyCopy()) window.prompt("주소를 복사하세요", text);
+          else done();
         });
         return;
       }
-      var box = document.createElement("textarea");
-      box.value = text;
-      box.setAttribute("readonly", "");
-      box.style.position = "fixed";
-      box.style.left = "-9999px";
-      document.body.appendChild(box);
-      box.select();
-      try {
-        document.execCommand("copy");
-        done();
-      } catch (err) {
-        window.prompt("주소를 복사하세요", text);
-      }
-      document.body.removeChild(box);
+      if (!legacyCopy()) window.prompt("주소를 복사하세요", text);
+      else done();
     });
   });
 
