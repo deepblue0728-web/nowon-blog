@@ -53,7 +53,7 @@
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         state.cat = chip.getAttribute("data-filter");
-        if (state.cat !== "all") state.tag = "";
+        state.tag = ""; // 카테고리를 고르면 태그 조건은 풀린다("전체"도 포함)
         paint(true);
       });
     });
