@@ -71,6 +71,24 @@
     var qCat = params.get("cat");
     if (qTag) state.tag = qTag;
     if (qCat && !qTag) state.cat = qCat;
+    // 주소로 들어온 태그가 칩 목록(상위 16개)에 없으면 그 자리에 칩을 하나 만든다
+    if (state.tag && !tagChips.some(function (chip) {
+      return chip.getAttribute("data-tag") === state.tag;
+    })) {
+      var extra = document.createElement("button");
+      extra.type = "button";
+      extra.className = "tag-chip";
+      extra.setAttribute("data-tag", state.tag);
+      extra.textContent = "#" + state.tag;
+      tagChips.unshift(extra);
+      var group = document.querySelector(".tag-filters");
+      if (group) group.insertBefore(extra, group.firstChild);
+      extra.addEventListener("click", function () {
+        state.tag = state.tag === extra.getAttribute("data-tag") ? "" : extra.getAttribute("data-tag");
+        state.cat = "all";
+        paint(true);
+      });
+    }
     if (state.cat !== "all" || state.tag) paint(false);
   }
 

@@ -1279,7 +1279,7 @@ a {
   display: block;
   margin-bottom: 8px;
   font-size: 10.5px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
