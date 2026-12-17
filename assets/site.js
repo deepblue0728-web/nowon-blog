@@ -313,6 +313,7 @@
           var counts = {};
           data.forEach(function (post) {
             post.tags.forEach(function (tag) {
+              if (tag === "NoOne" || tag === "노원") return;
               counts[tag] = (counts[tag] || 0) + 1;
             });
           });

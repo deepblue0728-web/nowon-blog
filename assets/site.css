@@ -1260,6 +1260,9 @@ html[data-theme="dark"] .avatar {
 .search-page {
   padding: clamp(46px, 8vw, 88px) 0 clamp(60px, 9vw, 100px);
 }
+.search-page .inner {
+  max-width: 820px;
+}
 .search-page .section-title {
   font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
@@ -1418,7 +1421,7 @@ html[data-theme="dark"] .avatar {
 }
 .foot-note {
   margin: 0;
-  flex: 1 1 260px;
+  flex: 1 1 320px;
   letter-spacing: 0.01em;
 }
 .foot-copy {

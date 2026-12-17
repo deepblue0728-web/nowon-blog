@@ -374,8 +374,8 @@ def footer(prefix=""):
   <div class="inner">
     <p class="foot-brand">노원 <span>(NoOne)</span></p>
     <p class="foot-note">이름도 나이도 밝히지 않습니다. 삶과 본질, 그리고 한 아이와 건너는 일상의 단상.</p>
-    <p class="foot-copy">© {year} 노원 (NoOne). 이 블로그의 글과 그림의 저작권은 글쓴이에게 있습니다.</p>
     <a class="foot-rss" href="{prefix}rss.xml">RSS 구독</a>
+    <p class="foot-copy">© {year} 노원 (NoOne). 이 블로그의 글과 그림의 저작권은 글쓴이에게 있습니다.</p>
   </div>
 </footer>"""
 
@@ -892,6 +892,7 @@ def build_404():
   </div>
 </main>
 {footer(p404)}
+<script src="{p404}assets/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 """
