@@ -546,11 +546,11 @@ def build_index(posts):
 
   <section class="profile" id="about">
     <div class="inner profile-inner">
-      <img class="avatar" src="assets/img/avatar.jpg" alt="노원 (NoOne)의 표식 — 먹으로 그린 원 안에 선 한 사람" width="88" height="88" loading="lazy" decoding="async">
+      <img class="avatar" src="assets/img/avatar.jpg" alt="노원 (NoOne)의 표식 — 먹으로 그린 원 안에 선 한 사람" width="92" height="92" loading="lazy" decoding="async">
       <div class="profile-copy">
-        <h2 class="profile-name">노원 <span>(NoOne)</span></h2>
         <p class="profile-line">삶과 본질에 대한 사유, 그리고 한 아이와 함께 건너는 일상의 단상.<br>
         사람과 조직, 실패와 속도에 대하여 — 위로 대신 오래 남는 질문을 둡니다.</p>
+        <p class="profile-line profile-line-sub">이름도 나이도 밝히지 않고, 월·수·금 저녁에 한 편씩 놓습니다.</p>
       </div>
       <ul class="stats">
         {''.join(stats)}

@@ -315,13 +315,13 @@ html[data-theme="dark"] .masthead-media img {
 }
 .profile-inner {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr) auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   gap: clamp(20px, 3vw, 36px);
   align-items: center;
 }
 .avatar {
-  width: 80px;
-  height: 80px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--line);
@@ -351,6 +351,11 @@ html[data-theme="dark"] .avatar {
   line-height: 1.85;
   color: var(--dim);
   word-break: keep-all;
+}
+.profile-line-sub {
+  margin-top: 7px;
+  font-size: 13px;
+  color: var(--muted);
 }
 .stats {
   display: flex;
@@ -1457,12 +1462,12 @@ html[data-theme="dark"] .avatar {
     max-width: none;
   }
   .profile-inner {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     align-items: start;
   }
   .avatar {
-    width: 72px;
-    height: 72px;
+    width: 76px;
+    height: 76px;
   }
   .stats {
     grid-column: 1 / -1;
