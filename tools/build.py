@@ -534,11 +534,13 @@ def build_index(posts):
 {header()}
 <main id="main">
   <section class="masthead">
-    {picture("assets/img/hero.jpg", alt="", sizes="100vw", loading="eager", cls="masthead-img")}
     <div class="masthead-inner">
-      <p class="eyebrow">Essay Archive · 사유의 기록</p>
-      <h1 class="masthead-title">노원 <span>(NoOne)</span></h1>
-      <p class="masthead-lede">이름도 나이도 밝히지 않는다.<br>다만 삼십 년을 지나며 건진 삶의 문장과 본질만 남긴다.</p>
+      <div class="masthead-copy">
+        <p class="eyebrow">Essay Archive · 사유의 기록</p>
+        <h1 class="masthead-title">노원 <span>(NoOne)</span></h1>
+        <p class="masthead-lede">이름도 나이도 밝히지 않는다.<br>다만 삼십 년을 지나며 건진 삶의 문장과 본질만 남긴다.</p>
+      </div>
+      <figure class="masthead-media">{picture("assets/img/hero.jpg", alt="빛이 드는 문 앞에 홀로 선 사람", sizes="(min-width: 720px) 520px, 100vw", loading="eager")}</figure>
     </div>
   </section>
 
