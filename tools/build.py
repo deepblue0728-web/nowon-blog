@@ -41,9 +41,28 @@ CONFIG_PATH = os.path.join(ROOT, "site.config.json")
 
 SITE_URL = "https://deepblue0728-web.github.io/nowon-blog/"
 SITE_NAME = "노원 (NoOne)"
-SITE_DESC = "일과 조직, 도구와 사고, 그리고 실패에 대하여 쓰는 노원 (NoOne)의 에세이 아카이브."
+SITE_DESC = ("삶과 본질에 대한 사유, 그리고 한 아이와 함께 건너는 일상의 단상. "
+             "이름도 나이도 밝히지 않고 오래 남는 문장만 적는 노원 (NoOne)의 에세이 아카이브.")
 AUTHOR = "노원 (NoOne)"
 KST = timezone(timedelta(hours=9))
+
+# 사유의 갈래 — 철학·사유 단일 축. 글이 아직 없는 갈래도 자리를 비워 두고 필터에 세운다.
+CAT_ORDER = ["인생과 본질", "사회와 구조", "짧은 단상", "아이와 나날"]
+CAT_KEY = {"인생과 본질": "essence", "사회와 구조": "structure", "짧은 단상": "note", "아이와 나날": "child"}
+CAT_NOTE = {
+    "인생과 본질": "살아가는 이유와 방향",
+    "사회와 구조": "사람과 조직이 굴러가는 방식",
+    "짧은 단상": "문장 하나로 남기는 생각",
+    "아이와 나날": "한 아이와 함께 건너는 일상",
+}
+
+# 발행 번호를 다시 매기며 옮긴 글의 옛 주소 — 깨진 링크 대신 새 주소로 넘긴다.
+REDIRECTS = {
+    "02-ai-thinking-gap": "../index.html",
+    "03-anatomy-of-failure": "02-anatomy-of-failure.html",
+    "04-stand-out-without-noise": "03-stand-out-without-noise.html",
+    "05-why-hustle-feels-empty": "04-why-hustle-feels-empty.html",
+}
 
 # 공개 페이지에 남으면 안 되는 형식 정보 (개인정보 보호 — 이름·소속 같은 값은 원고 단계에서 다룬다)
 LEAK_PATTERNS = [
@@ -52,9 +71,6 @@ LEAK_PATTERNS = [
     ("주민등록번호", re.compile(r"\d{6}[-\s]?[1-4]\d{6}")),
     ("계좌 언급", re.compile(r"계좌\s*번호|입금\s*계좌")),
 ]
-
-CAT_KEY = {"에세이 · 사유": "essay", "창작과 시스템": "system", "생활과 구조": "life"}
-CAT_ORDER = ["에세이 · 사유", "창작과 시스템", "생활과 구조"]
 
 CONFIG_DEFAULTS = {
     "google_site_verification": "",
@@ -119,6 +135,8 @@ def parse_post(path):
         "body": body,
     }
     post["cat_key"] = CAT_KEY.get(post["category"], "etc")
+    if post["category"] not in CAT_ORDER:
+        raise SystemExit(f"알 수 없는 갈래: {post['category']} ({path}) — CAT_ORDER 중 하나로 적으세요")
     post["url"] = f"posts/{post['slug']}.html"
     post["abs_url"] = SITE_URL + post["url"]
     post["chars"] = syllables(re.sub(r"[#>*!\[\]()\-:]|assets/\S+", "", body))
@@ -305,12 +323,13 @@ def head(title, desc, canonical, prefix="", og_type="website", og_image=None):
     og_image = og_image or (SITE_URL + "assets/img/og.jpg")
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){{try{{if(localStorage.getItem("nowon-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}}catch(e){{}}}})();</script>
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="author" content="{AUTHOR}">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="{canonical}">
-<meta name="theme-color" content="#0D0F12">
-{verification_meta()}
+<meta name="theme-color" content="#FAF8F5">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{html.escape(title)}">
@@ -333,13 +352,17 @@ def header(prefix=""):
 <header class="site-head">
   <div class="inner">
     <a class="brand" href="{prefix}index.html">
-      <span class="brand-name">노원</span><span class="brand-en">NoOne</span>
+      <span class="brand-name">노원</span><span class="brand-en">NO ONE</span>
     </a>
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="{prefix}index.html#archive">글</a>
-      <a href="{prefix}index.html#about">소개</a>
+      <a class="nav-about" href="{prefix}index.html#about">소개</a>
       <a class="nav-search" href="{prefix}search.html" aria-label="글 검색">검색</a>
-      <a href="{prefix}rss.xml">RSS</a>
+      <a class="nav-rss" href="{prefix}rss.xml">RSS</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="어두운 화면으로 보기" title="어두운 화면으로 보기">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.7 8.7 0 0 1 9.4 3.5 8.7 8.7 0 1 0 20.5 14.6z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+      </button>
     </nav>
   </div>
 </header>"""
@@ -350,7 +373,8 @@ def footer(prefix=""):
     return f"""<footer class="site-foot">
   <div class="inner">
     <p class="foot-brand">노원 <span>(NoOne)</span></p>
-    <p class="foot-note">© {year} 노원 (NoOne). 이 블로그의 글과 이미지의 저작권은 글쓴이에게 있습니다.</p>
+    <p class="foot-note">이름도 나이도 밝히지 않습니다. 삶과 본질, 그리고 한 아이와 건너는 일상의 단상.</p>
+    <p class="foot-copy">© {year} 노원 (NoOne). 이 블로그의 글과 그림의 저작권은 글쓴이에게 있습니다.</p>
     <a class="foot-rss" href="{prefix}rss.xml">RSS 구독</a>
   </div>
 </footer>"""
@@ -379,7 +403,7 @@ def website_ld(posts):
             "name": "노원",
             "alternateName": "NoOne",
             "url": SITE_URL,
-            "description": "일과 조직, 도구와 사고, 실패에 대하여 쓰는 필명 작가.",
+            "description": "이름도 나이도 밝히지 않고, 삶과 본질에 대하여 쓰는 필명 작가.",
         },
         {
             "@type": "Blog",
@@ -446,11 +470,11 @@ def card(post):
     return f"""      <li class="card" data-cat="{post['cat_key']}" data-tags="{html.escape(tags, quote=True)}">
         <a href="{post['url']}">
           <div class="card-media">
-            {picture(post['cover'], alt="", sizes="(min-width: 1120px) 350px, (min-width: 620px) 45vw, 92vw")}
+            {picture(post['cover'], alt="", sizes="(min-width: 1040px) 340px, (min-width: 660px) 45vw, 92vw")}
             <span class="card-no">{post['issue']:02d}</span>
           </div>
           <div class="card-body">
-            <p class="card-meta"><span class="cat">{post['category']}</span><time datetime="{post['date']}">{dot_date(post['date'])}</time></p>
+            <p class="card-meta"><span class="cat">{post['category']}</span><span class="dot" aria-hidden="true"></span><time datetime="{post['date']}">{dot_date(post['date'])}</time></p>
             <h3 class="card-title">{html.escape(post['title'])}</h3>
             <p class="card-excerpt">{html.escape(post['excerpt'])}</p>
             <p class="card-foot"><span>읽기 {post['minutes']}분</span><span class="arrow">→</span></p>
@@ -469,11 +493,13 @@ def build_index(posts):
         f'<button class="chip is-on" type="button" data-filter="all" aria-pressed="true">전체 <span>{total}</span></button>'
     ]
     for c in CAT_ORDER:
-        if counts.get(c):
-            chips.append(
-                f'<button class="chip" type="button" data-filter="{CAT_KEY[c]}" aria-pressed="false">'
-                f'{c} <span>{counts[c]}</span></button>'
-            )
+        n = counts.get(c, 0)
+        cls = "chip" if n else "chip is-quiet"
+        title = CAT_NOTE.get(c, "") + ("" if n else " — 아직 글이 없습니다")
+        chips.append(
+            f'<button class="{cls}" type="button" data-filter="{CAT_KEY[c]}" aria-pressed="false" title="{html.escape(title)}">'
+            f'{c} <span>{n}</span></button>'
+        )
 
     tag_counts = {}
     for p in posts:
@@ -485,67 +511,85 @@ def build_index(posts):
     tag_chips = "".join(
         f'<button class="tag-chip" type="button" data-tag="{html.escape(t, quote=True)}">#{html.escape(t)}'
         f'<span>{n}</span></button>'
-        for t, n in tag_pairs[:16]
+        for t, n in tag_pairs[:14]
     )
 
     cards = "\n".join(card(p) for p in posts)
 
-    stats = [f'<li><strong>{total}</strong>편의 글</li>']
-    for c in CAT_ORDER:
-        if counts.get(c):
-            short = c.split(" · ")[0]
-            stats.append(f'<li><strong>{counts[c]}</strong>{short}</li>')
-    stats.append(f'<li><strong>{dot_date(latest["date"])[5:]}</strong>최근 발행</li>')
+    stats = [
+        f'<li><strong>{total}</strong><span>편의 글</span></li>',
+        f'<li><strong>{len(CAT_ORDER)}</strong><span>갈래</span></li>',
+        f'<li><strong>{dot_date(latest["date"])[5:]}</strong><span>최근 발행</span></li>',
+    ]
 
     ld = website_ld(posts)
 
     doc = f"""<!doctype html>
 <html lang="ko">
 <head>
-{head(f"{SITE_NAME} — 에세이 아카이브", SITE_DESC, SITE_URL)}
+{head(f"{SITE_NAME} — 사유의 기록", SITE_DESC, SITE_URL)}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
 {header()}
 <main id="main">
-  <section class="hero">
-    {picture("assets/img/hero.jpg", alt="", sizes="100vw", loading="eager", cls="hero-img")}
-    <div class="hero-inner">
-      <p class="eyebrow">Essay Archive · 2026</p>
-      <h1 class="hero-title">노원 <span>(NoOne)</span></h1>
-      <p class="hero-lede">일과 조직, 도구와 사고, 그리고 실패에 대하여.<br>위로 대신 다음에 할 일을 남깁니다.</p>
-      <div class="hero-actions">
-        <a class="btn btn-solid" href="#archive">글 읽기</a>
-        <a class="btn btn-ghost" href="rss.xml">RSS 구독</a>
-      </div>
+  <section class="masthead">
+    {picture("assets/img/hero.jpg", alt="", sizes="100vw", loading="eager", cls="masthead-img")}
+    <div class="masthead-inner">
+      <p class="eyebrow">Essay Archive · 사유의 기록</p>
+      <h1 class="masthead-title">노원 <span>(NoOne)</span></h1>
+      <p class="masthead-lede">이름도 나이도 밝히지 않는다.<br>다만 삼십 년을 지나며 건진 삶의 문장과 본질만 남긴다.</p>
     </div>
   </section>
 
-  <section class="about" id="about">
-    <div class="inner about-grid">
-      <img class="avatar" src="assets/img/avatar.jpg" alt="노원 (NoOne) 표식" width="112" height="112">
-      <div class="about-copy">
-        <h2 class="h-section">노원 <span class="h-dim">(NoOne)</span></h2>
-        <p>조직에서 일하며 배운 것, 도구에 맡겼다가 잃은 것, 실패를 읽는 방식에 대해 씁니다.
-        미화 없이 근거를 붙이고, 위로 대신 다음에 할 일을 남기는 쪽으로 씁니다.</p>
-        <p>월·수·금 저녁에 한 편씩 올립니다. 새 글은 <a class="link" href="rss.xml">RSS</a>로 받아 볼 수 있습니다.</p>
-        <ul class="stats">
-          {''.join(stats)}
-        </ul>
+  <section class="profile" id="about">
+    <div class="inner profile-inner">
+      <img class="avatar" src="assets/img/avatar.jpg" alt="노원 (NoOne)의 표식 — 먹으로 그린 원 안에 선 한 사람" width="88" height="88" loading="lazy" decoding="async">
+      <div class="profile-copy">
+        <h2 class="profile-name">노원 <span>(NoOne)</span></h2>
+        <p class="profile-line">삶과 본질에 대한 사유, 그리고 한 아이와 함께 건너는 일상의 단상.<br>
+        사람과 조직, 실패와 속도에 대하여 — 위로 대신 오래 남는 질문을 둡니다.</p>
       </div>
+      <ul class="stats">
+        {''.join(stats)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="featured">
+    <div class="inner">
+      <div class="section-head">
+        <h2 class="section-title">대표 글</h2>
+        <p class="section-note">가장 최근에 놓은 글</p>
+      </div>
+      <a class="feature" href="{latest['url']}">
+        <figure class="feature-media">
+          {picture(latest['cover'], alt="", sizes="(min-width: 960px) 500px, 100vw")}
+          <span class="feature-no">{latest['issue']:02d}</span>
+        </figure>
+        <div class="feature-body">
+          <p class="feature-meta"><span class="cat">{latest['category']}</span><span class="dot" aria-hidden="true"></span><time datetime="{latest['date']}">{ko_date(latest['date'])}</time></p>
+          <h3 class="feature-title">{html.escape(latest['title'])}</h3>
+          <p class="feature-excerpt">{html.escape(latest['excerpt'])}</p>
+          <p class="feature-foot"><span>약 {latest['minutes']}분 · {latest['chars']:,}자</span><span class="more">읽기 <span class="arrow">→</span></span></p>
+        </div>
+      </a>
     </div>
   </section>
 
   <section class="archive" id="archive">
     <div class="inner">
       <div class="archive-head">
-        <h2 class="h-section">글</h2>
+        <div class="archive-title">
+          <h2 class="section-title">글</h2>
+          <p class="archive-note">인생과 본질, 사회와 구조, 짧은 단상, 그리고 아이와 나날.</p>
+        </div>
         <form class="search-form" action="search.html" method="get" role="search">
-          <input type="search" name="q" placeholder="글 검색 — 예: 정기결제, 회의록" aria-label="글 검색어" autocomplete="off">
+          <input type="search" name="q" placeholder="글 검색 — 예: 위임, 실패, 공허" aria-label="글 검색어" autocomplete="off">
           <button type="submit" aria-label="검색">검색</button>
         </form>
       </div>
-      <div class="filters" role="group" aria-label="카테고리 필터">
+      <div class="filters" role="group" aria-label="갈래 필터">
         {''.join(chips)}
       </div>
       <div class="tag-filters" role="group" aria-label="태그 필터">
@@ -554,7 +598,7 @@ def build_index(posts):
       <ol class="cards">
 {cards}
       </ol>
-      <p class="empty" hidden>이 조건에 맞는 글은 아직 없습니다.</p>
+      <p class="empty" hidden>이 조건에 맞는 글은 아직 없습니다. 곧 채웁니다.</p>
     </div>
   </section>
 </main>
@@ -655,17 +699,19 @@ def build_post(post, posts):
     doc = f"""<!doctype html>
 <html lang="ko">
 <head>
-{head(f"{post['title']} — {SITE_NAME}", post['description'], post['abs_url'], prefix="../", og_type="article", og_image=SITE_URL + post['cover'])}
+{head(f"{post['title']} · {SITE_NAME}", post['description'], post['abs_url'], prefix="../", og_type="article", og_image=SITE_URL + post['cover'])}
 <script type="application/ld+json">{post_ld(post)}</script>
 </head>
 <body>
+<div class="progress" aria-hidden="true"><span></span></div>
 {header("../")}
 <main id="main">
   <article class="post">
     <header class="post-head">
-      <p class="post-kicker"><span class="cat">{post['category']}</span><span class="sep">·</span><span>{post['issue']:02d}호</span></p>
+      <p class="post-kicker"><a class="cat" href="../index.html#archive">{post['category']}</a><span class="sep">·</span><span>{post['issue']:02d}호</span></p>
       <h1 class="post-title">{html.escape(post['title'])}</h1>
-      <p class="post-meta"><time datetime="{post['date']}">{ko_date(post['date'])}</time><span class="sep">·</span><span>{post['chars']:,}자</span><span class="sep">·</span><span>약 {post['minutes']}분</span></p>
+      <p class="post-standfirst">{html.escape(post['excerpt'])}</p>
+      <p class="post-meta"><time datetime="{post['date']}">{ko_date(post['date'])}</time><span class="sep">·</span><span>약 {post['minutes']}분</span><span class="sep">·</span><span>{post['chars']:,}자</span></p>
     </header>
     <figure class="post-cover">
       {picture(post['cover'], "../", "", sizes="(min-width: 960px) 920px, 100vw", loading="eager")}
@@ -722,9 +768,9 @@ def build_search(posts):
 <main id="main" class="search-page">
   <div class="inner">
     <p class="eyebrow">Search</p>
-    <h1 class="h-section">글 검색</h1>
+    <h1 class="section-title">글 검색</h1>
     <form class="search-form search-form-lg" action="search.html" method="get" role="search">
-      <input type="search" name="q" placeholder="찾는 말을 넣어 보세요 — 예: 정기결제, 회의록, AI" aria-label="글 검색어" autocomplete="off">
+      <input type="search" name="q" placeholder="찾는 말을 넣어 보세요 — 예: 위임, 실패, 공허" aria-label="글 검색어" autocomplete="off">
       <button type="submit" aria-label="검색">검색</button>
     </form>
     <p class="search-status" aria-live="polite"></p>
@@ -808,6 +854,23 @@ def build_sitemap(posts):
             + "\n".join(urls) + "\n</urlset>\n")
 
 
+def build_redirect(target, canonical):
+    """발행 번호를 다시 매기며 옮긴 글 — 옛 주소로 들어와도 새 주소로 넘긴다."""
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>옮긴 글 — {SITE_NAME}</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="{canonical}">
+<meta http-equiv="refresh" content="0; url={target}">
+<style>body{{margin:0;padding:16vh 8vw;background:#FAF8F5;color:#18181B;font-family:Apple SD Gothic Neo,"Malgun Gothic",sans-serif;line-height:1.8}}a{{color:#8C3A2E}}</style>
+</head>
+<body><p>이 글은 <a href="{target}">새 자리</a>로 옮겼습니다.</p></body>
+</html>
+"""
+
+
 def build_404():
     # 404 는 어떤 경로에서도 응답하므로 상대 경로 대신 사이트 절대 경로를 쓴다
     p404 = "/nowon-blog/"
@@ -859,6 +922,9 @@ def build(site_root, content_dir, quiet=False):
     dump("rss.xml", build_rss(posts))
     dump("sitemap.xml", build_sitemap(posts))
     dump("404.html", build_404())
+    for slug, target in REDIRECTS.items():
+        canonical = SITE_URL if target.startswith("..") else SITE_URL + "posts/" + target
+        dump(f"posts/{slug}.html", build_redirect(target, canonical))
 
     # 누출 점검: 연락처·계좌 같은 형식 정보가 공개 페이지에 남지 않았는지
     for rel in wrote:

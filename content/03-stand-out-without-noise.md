@@ -1,13 +1,13 @@
 ---
-issue: 4
-slug: 04-stand-out-without-noise
+issue: 3
+slug: 03-stand-out-without-noise
 title: 회의록에 안 적히는 일을 맡는 사람이 결국 인정받는다
 date: 2026-12-14
-category: 창작과 시스템
-cover: assets/img/cover-04.jpg
-description: 회의록에 남지 않는 일을 맡은 사람이 왜 나중에 인정받는지, 반년 동안 표 한 칸을 채우며 남긴 기록. 고를 칸과 이름 아래 붙일 한 줄을 네 가지로 정리했습니다.
+category: 사회와 구조
+cover: assets/img/cover-03.jpg
+description: 회의록에 남지 않는 일을 맡은 사람이 반년 뒤 어떤 자리에 서는지. 벽의 빈칸 하나와 이름 아래 붙인 한 줄에 대하여.
 excerpt: 말로 얻은 인정은 다음 회의까지만 간다. 비어 있는 칸 하나가 그 자리를 대신 말해 준다.
-tags: 직장생활, 회의록, 인정, 담당, 조직문화, 기록, NoOne
+tags: 조직, 인정, 기록, 담당, NoOne
 minutes: 4
 chars: 2036
 ---

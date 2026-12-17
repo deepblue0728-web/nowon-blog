@@ -1,13 +1,13 @@
 ---
-issue: 3
-slug: 03-anatomy-of-failure
-title: 결과 통보 메일을 세 번 읽는 사람 — 실패를 '다음 할 일'로 바꾸는 법
+issue: 2
+slug: 02-anatomy-of-failure
+title: 결과 통보 메일을 세 번 읽는 밤 — 실패를 다음 문장으로 옮기는 일
 date: 2026-12-12
-category: 에세이 · 사유
-cover: assets/img/cover-03.jpg
-description: 결과 통보 메일을 받은 날 밤 할 일과, 실패를 다음 할 일로 바꾸는 기록법. 보낸 파일과 받은 문장을 대조하고 두 문단만 다시 쓰는 네 단계로 정리했습니다.
+category: 인생과 본질
+cover: assets/img/cover-02.jpg
+description: 결과를 통보받은 밤, 메일보다 먼저 닫아야 할 것과 적어 둘 한 줄. 실패를 다음 문장으로 옮기는 기록에 대하여.
 excerpt: 결과 메일을 세 번 읽는 밤에도 남길 것은 하나다. 다음에 어디부터 손댈지 적어 두는 일.
-tags: 실패, 결과 통보, 탈락, 기록, 피드백, 회고, NoOne
+tags: 실패, 기록, 결과, 회고, NoOne
 minutes: 4
 chars: 1968
 ---

@@ -1,6 +1,33 @@
 (function () {
   "use strict";
 
+  // ── 밤/낮 전환 ────────────────────────────────────────────
+  var root = document.documentElement;
+  var toggles = [].slice.call(document.querySelectorAll("[data-theme-toggle]"));
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var syncTheme = function () {
+    var dark = root.getAttribute("data-theme") === "dark";
+    var label = dark ? "밝은 화면으로 보기" : "어두운 화면으로 보기";
+    toggles.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    });
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#131311" : "#FAF8F5");
+  };
+  toggles.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var dark = root.getAttribute("data-theme") === "dark";
+      if (dark) root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", "dark");
+      try {
+        localStorage.setItem("nowon-theme", dark ? "light" : "dark");
+      } catch (err) {}
+      syncTheme();
+    });
+  });
+  syncTheme();
+
   // 머리 테두리: 스크롤이 내려가면 살짝 진하게
   var head = document.querySelector(".site-head");
   if (head) {
@@ -9,6 +36,33 @@
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  // ── 읽기 진행률 ─────────────────────────────────────────
+  var progressBar = document.querySelector(".progress span");
+  var prose = document.querySelector(".prose");
+  if (progressBar && prose) {
+    var progressTick = false;
+    var paintProgress = function () {
+      progressTick = false;
+      var box = prose.getBoundingClientRect();
+      var start = box.top + window.scrollY;
+      var span = box.height - window.innerHeight * 0.55;
+      var ratio = span > 0 ? (window.scrollY - start + 90) / span : 0;
+      ratio = Math.max(0, Math.min(1, ratio));
+      progressBar.style.width = (ratio * 100).toFixed(2) + "%";
+    };
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (progressTick) return;
+        progressTick = true;
+        window.requestAnimationFrame(paintProgress);
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", paintProgress);
+    paintProgress();
   }
 
   // ── 목록 필터: 카테고리 + 태그 ─────────────────────────────

@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{if(localStorage.getItem("nowon-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();</script>
 <title>글 검색 — 노원 (NoOne)</title>
 <meta name="description" content="노원 (NoOne) 블로그의 글을 제목·태그·본문으로 찾습니다.">
 <meta name="author" content="노원 (NoOne)">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://deepblue0728-web.github.io/nowon-blog/search.html">
-<meta name="theme-color" content="#0D0F12">
-<!-- 소유확인 메타 슬롯: google-site-verification, naver-site-verification 값이 site.config.json 에 비어 있어 생략됨 -->
+<meta name="theme-color" content="#FAF8F5">
 <meta property="og:site_name" content="노원 (NoOne)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="글 검색 — 노원 (NoOne)">
@@ -22,7 +23,7 @@
 <link rel="alternate" type="application/rss+xml" title="노원 (NoOne) · RSS" href="rss.xml">
 <link rel="preload" href="assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=87a6f166">
+<link rel="stylesheet" href="assets/site.css?v=f70daf66">
 
 <meta name="robots" content="noindex, follow">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "글 검색 — 노원 (NoOne)", "url": "https://deepblue0728-web.github.io/nowon-blog/search.html", "isPartOf": {"@id": "https://deepblue0728-web.github.io/nowon-blog/#website"}}</script>
@@ -32,22 +33,26 @@
 <header class="site-head">
   <div class="inner">
     <a class="brand" href="index.html">
-      <span class="brand-name">노원</span><span class="brand-en">NoOne</span>
+      <span class="brand-name">노원</span><span class="brand-en">NO ONE</span>
     </a>
     <nav class="site-nav" aria-label="주요 메뉴">
       <a href="index.html#archive">글</a>
-      <a href="index.html#about">소개</a>
+      <a class="nav-about" href="index.html#about">소개</a>
       <a class="nav-search" href="search.html" aria-label="글 검색">검색</a>
-      <a href="rss.xml">RSS</a>
+      <a class="nav-rss" href="rss.xml">RSS</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="어두운 화면으로 보기" title="어두운 화면으로 보기">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.7 8.7 0 0 1 9.4 3.5 8.7 8.7 0 1 0 20.5 14.6z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+      </button>
     </nav>
   </div>
 </header>
 <main id="main" class="search-page">
   <div class="inner">
     <p class="eyebrow">Search</p>
-    <h1 class="h-section">글 검색</h1>
+    <h1 class="section-title">글 검색</h1>
     <form class="search-form search-form-lg" action="search.html" method="get" role="search">
-      <input type="search" name="q" placeholder="찾는 말을 넣어 보세요 — 예: 정기결제, 회의록, AI" aria-label="글 검색어" autocomplete="off">
+      <input type="search" name="q" placeholder="찾는 말을 넣어 보세요 — 예: 위임, 실패, 공허" aria-label="글 검색어" autocomplete="off">
       <button type="submit" aria-label="검색">검색</button>
     </form>
     <p class="search-status" aria-live="polite"></p>
@@ -58,10 +63,11 @@
 <footer class="site-foot">
   <div class="inner">
     <p class="foot-brand">노원 <span>(NoOne)</span></p>
-    <p class="foot-note">© 2026 노원 (NoOne). 이 블로그의 글과 이미지의 저작권은 글쓴이에게 있습니다.</p>
+    <p class="foot-note">이름도 나이도 밝히지 않습니다. 삶과 본질, 그리고 한 아이와 건너는 일상의 단상.</p>
+    <p class="foot-copy">© 2026 노원 (NoOne). 이 블로그의 글과 그림의 저작권은 글쓴이에게 있습니다.</p>
     <a class="foot-rss" href="rss.xml">RSS 구독</a>
   </div>
 </footer>
-<script src="assets/site.js?v=c25a5b37" defer></script>
+<script src="assets/site.js?v=5cd7e877" defer></script>
 </body>
 </html>
