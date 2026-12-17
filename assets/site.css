@@ -33,7 +33,7 @@
   --line-strong: #d5cbbb;
   --accent: #8c3a2e;
   --accent-soft: rgba(140, 58, 46, 0.075);
-  --mark: rgba(205, 166, 94, 0.28);
+  --mark: rgba(205, 166, 94, 0.42);
   --on-accent: #fffaf4;
   --shadow-card: 0 20px 40px -34px rgba(60, 45, 30, 0.42);
   --shadow-soft: 0 10px 26px -22px rgba(60, 45, 30, 0.4);
@@ -823,9 +823,8 @@ html[data-theme="dark"] .avatar {
 }
 .post-cover {
   max-width: 920px;
-  max-height: 420px;
   margin: 0 auto clamp(32px, 5vw, 54px);
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 2.2 / 1;
   overflow: hidden;
   border: 1px solid var(--line-2);
   border-radius: 16px;
@@ -968,7 +967,7 @@ html[data-theme="dark"] .avatar {
   margin: 0;
 }
 .prose strong {
-  font-weight: 600;
+  font-weight: 650;
   color: var(--ink);
   background: linear-gradient(180deg, transparent 62%, var(--mark) 62%);
   padding: 0 0.06em;

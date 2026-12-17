@@ -456,11 +456,12 @@ def post_ld(post):
 
 
 def tag_links(post, prefix=""):
-    if not post["tags"]:
+    tags = [t for t in post["tags"] if t not in ("노원", "NoOne")]
+    if not tags:
         return ""
     items = "".join(
         f'<a class="tag" href="{prefix}index.html?tag={html.escape(t, quote=True)}#archive">{html.escape(t)}</a>'
-        for t in post["tags"]
+        for t in tags
     )
     return f'<p class="tag-row">{items}</p>'
 
