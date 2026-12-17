@@ -511,7 +511,7 @@ def build_index(posts):
     tag_chips = "".join(
         f'<button class="tag-chip" type="button" data-tag="{html.escape(t, quote=True)}">#{html.escape(t)}'
         f'<span>{n}</span></button>'
-        for t, n in tag_pairs[:14]
+        for t, n in tag_pairs[:12]
     )
 
     cards = "\n".join(card(p) for p in posts)

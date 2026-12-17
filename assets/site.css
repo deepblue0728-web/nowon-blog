@@ -89,6 +89,8 @@ body {
   font-size: 16px;
   line-height: 1.72;
   letter-spacing: -0.006em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -394,8 +396,9 @@ html[data-theme="dark"] .avatar {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: 1.05rem;
-  letter-spacing: 0.03em;
+  font-size: 1.22rem;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
 }
 .section-note {
   margin: 0;
@@ -479,6 +482,7 @@ html[data-theme="dark"] .avatar {
 }
 .feature-title {
   margin: 0 0 14px;
+  text-wrap: balance;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(1.42rem, 2.5vw, 1.98rem);
@@ -694,6 +698,7 @@ html[data-theme="dark"] .avatar {
 }
 .card-title {
   margin: 0;
+  text-wrap: balance;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(1.12rem, 1.4vw, 1.26rem);
@@ -784,6 +789,7 @@ html[data-theme="dark"] .avatar {
 }
 .post-title {
   margin: 0 0 16px;
+  text-wrap: balance;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(1.9rem, 4.2vw, 2.92rem);
@@ -812,6 +818,7 @@ html[data-theme="dark"] .avatar {
 }
 .post-cover {
   max-width: 920px;
+  max-height: 420px;
   margin: 0 auto clamp(32px, 5vw, 54px);
   aspect-ratio: 2 / 1;
   overflow: hidden;
