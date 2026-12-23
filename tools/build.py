@@ -41,8 +41,8 @@ CONFIG_PATH = os.path.join(ROOT, "site.config.json")
 
 SITE_URL = "https://deepblue0728-web.github.io/nowon-blog/"
 SITE_NAME = "노원 (NoOne)"
-SITE_DESC = ("삶과 본질에 대한 사유, 그리고 한 아이와 함께 건너는 일상의 단상. "
-             "이름도 나이도 밝히지 않고 오래 남는 문장만 적는 노원 (NoOne)의 에세이 아카이브.")
+SITE_DESC = ("사는 얘기, 일 얘기, 아이랑 보내는 하루. 그냥 적어 둡니다. "
+             "노원 (NoOne)의 글 모음.")
 AUTHOR = "노원 (NoOne)"
 KST = timezone(timedelta(hours=9))
 
@@ -53,7 +53,7 @@ CAT_NOTE = {
     "인생과 본질": "살아가는 이유와 방향",
     "사회와 구조": "사람과 조직이 굴러가는 방식",
     "짧은 단상": "문장 하나로 남기는 생각",
-    "아이와 나날": "한 아이와 함께 건너는 일상",
+    "아이와 나날": "아이랑 보내는 하루",
 }
 
 # 발행 번호를 다시 매기며 옮긴 글의 옛 주소 — 깨진 링크 대신 새 주소로 넘긴다.
@@ -373,7 +373,7 @@ def footer(prefix=""):
     return f"""<footer class="site-foot">
   <div class="inner">
     <p class="foot-brand">노원 <span>(NoOne)</span></p>
-    <p class="foot-note">이름도 나이도 밝히지 않습니다. 삶과 본질, 그리고 한 아이와 건너는 일상의 단상.</p>
+    <p class="foot-note">사는 얘기, 일 얘기, 아이랑 보내는 하루. 그냥 적어 둡니다.</p>
     <a class="foot-rss" href="{prefix}rss.xml">RSS 구독</a>
     <p class="foot-copy">© {year} 노원 (NoOne). 이 블로그의 글과 그림의 저작권은 글쓴이에게 있습니다.</p>
   </div>
@@ -403,7 +403,7 @@ def website_ld(posts):
             "name": "노원",
             "alternateName": "NoOne",
             "url": SITE_URL,
-            "description": "이름도 나이도 밝히지 않고, 삶과 본질에 대하여 쓰는 필명 작가.",
+            "description": "필명 노원(NoOne)으로 글을 쓰는 사람.",
         },
         {
             "@type": "Blog",
@@ -539,7 +539,7 @@ def build_index(posts):
       <div class="masthead-copy">
         <p class="eyebrow">Essay Archive · 사유의 기록</p>
         <h1 class="masthead-title">노원 <span>(NoOne)</span></h1>
-        <p class="masthead-lede">이름도 나이도 밝히지 않는다.<br>다만 삼십 년을 지나며 건진 삶의 문장과 본질만 남긴다.</p>
+        <p class="masthead-lede">사는 얘기, 일 얘기, 아이랑 보내는 하루.<br>그냥 적어 둡니다.</p>
       </div>
       <figure class="masthead-media">{picture("assets/img/hero.jpg", alt="빛이 드는 문 앞에 홀로 선 사람", sizes="(min-width: 720px) 520px, 100vw", loading="eager")}</figure>
     </div>
@@ -549,9 +549,8 @@ def build_index(posts):
     <div class="inner profile-inner">
       <img class="avatar" src="assets/img/avatar.jpg" alt="노원 (NoOne)의 표식 — 먹으로 그린 원 안에 선 한 사람" width="92" height="92" loading="lazy" decoding="async">
       <div class="profile-copy">
-        <p class="profile-line">삶과 본질에 대한 사유, 그리고 한 아이와 함께 건너는 일상의 단상.<br>
-        사람과 조직, 실패와 속도에 대하여 — 위로 대신 오래 남는 질문을 둡니다.</p>
-        <p class="profile-line profile-line-sub">이름도 나이도 밝히지 않고, 월·수·금 저녁에 한 편씩 놓습니다.</p>
+        <p class="profile-line">사는 얘기, 일 얘기, 아이랑 보내는 하루. 그냥 적어 둡니다.</p>
+        <p class="profile-line profile-line-sub">월·수·금 저녁에 한 편씩 올립니다.</p>
       </div>
       <ul class="stats">
         {''.join(stats)}
