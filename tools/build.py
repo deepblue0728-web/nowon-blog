@@ -528,7 +528,7 @@ def build_index(posts):
     doc = f"""<!doctype html>
 <html lang="ko">
 <head>
-{head(f"{SITE_NAME} — 사유의 기록", SITE_DESC, SITE_URL)}
+{head(f"{SITE_NAME} — 글 모음", SITE_DESC, SITE_URL)}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -537,7 +537,7 @@ def build_index(posts):
   <section class="masthead">
     <div class="masthead-inner">
       <div class="masthead-copy">
-        <p class="eyebrow">Essay Archive · 사유의 기록</p>
+        <p class="eyebrow">글 모음</p>
         <h1 class="masthead-title">노원 <span>(NoOne)</span></h1>
         <p class="masthead-lede">사는 얘기, 일 얘기, 아이랑 보내는 하루.<br>그냥 적어 둡니다.</p>
       </div>
