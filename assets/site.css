@@ -854,6 +854,10 @@ html[data-theme="dark"] .avatar {
   max-width: 1010px;
   margin: 0 auto;
 }
+/* 소제목이 없어 목차가 없는 글은 본문만 한 칸으로 놓는다 */
+.post-body.no-toc {
+  grid-template-columns: minmax(0, var(--prose));
+}
 
 /* 목차 */
 .post-toc {
@@ -1438,7 +1442,8 @@ html[data-theme="dark"] .avatar {
 
 /* ── 반응형 ──────────────────────────────────────────── */
 @media (max-width: 960px) {
-  .post-body {
+  .post-body,
+  .post-body.no-toc {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }

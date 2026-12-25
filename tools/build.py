@@ -646,6 +646,7 @@ def build_post(post, posts):
     body_html, headings = blocks_to_html(post["body"], prefix="../")
 
     toc = ""
+    body_class = "post-body" if headings else "post-body no-toc"
     if len(headings) >= 2:
         items = "".join(f'<li><a href="#{h["id"]}">{html.escape(h["title"])}</a></li>' for h in headings)
         toc = f"""      <aside class="post-toc" aria-label="목차">
@@ -718,7 +719,7 @@ def build_post(post, posts):
     <figure class="post-cover">
       {picture(post['cover'], "../", "", sizes="(min-width: 960px) 920px, 100vw", loading="eager")}
     </figure>
-    <div class="post-body">
+    <div class="{body_class}">
 {toc}
       <div class="prose">
 {body_html}
